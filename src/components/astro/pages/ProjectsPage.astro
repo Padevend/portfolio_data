@@ -1,0 +1,200 @@
+---
+import MainLayout from '../../../layouts/MainLayout.astro';
+import { ProjectsFilter, type ProjectCardData } from '../../react/ProjectsFilter';
+import { getProjectsByLocale } from '../../../utils/content';
+import { localizePath, useTranslations, type Locale } from '../../../i18n/utils';
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const projects = await getProjectsByLocale(locale);
+
+const categoryOrder = [
+  'Artificial Intelligence',
+  'Machine Learning',
+  'Data Science',
+  'Data Engineering',
+  'Research',
+  'Software & Tools',
+] as const;
+
+const categories = categoryOrder.map((cat) => ({
+  value: cat,
+  label: t.projects.categories[cat],
+}));
+
+const projectCards: ProjectCardData[] = projects.map((project) => ({
+  slug: project.id,
+  href: localizePath(locale, `projects/${project.id}`),
+  title: project.data.title,
+  description: project.data.description,
+  category: project.data.category,
+  categoryLabel: t.projects.categories[project.data.category] || project.data.category,
+  status: project.data.status,
+  statusLabel: t.projects.statuses[project.data.status] || project.data.status,
+  featured: project.data.featured,
+  technologies: project.data.technologies,
+  thumbnail: project.data.thumbnail,
+}));
+
+type HeadingSegment = { text: string; italic: boolean };
+
+function parseEditorialHeading(raw: string): HeadingSegment[] {
+  if (raw.includes('*')) {
+    return raw
+      .split(/(\*[^*]+\*)/g)
+      .filter(Boolean)
+      .map((part) =>
+        part.startsWith('*') && part.endsWith('*')
+          ? { text: part.slice(1, -1), italic: true }
+          : { text: part, italic: false }
+      );
+  }
+
+  const words = raw.trim().split(/\s+/);
+  if (words.length <= 3) {
+    return [{ text: raw, italic: false }];
+  }
+
+  const splitIndex = Math.max(1, words.length - 2);
+  return [
+    { text: `${words.slice(0, splitIndex).join(' ')} `, italic: false },
+    { text: words.slice(splitIndex).join(' '), italic: true },
+  ];
+}
+
+const headingSegments = parseEditorialHeading(t.projects.heading);
+const totalFormatted = String(projectCards.length).padStart(2, '0');
+---
+
+<MainLayout
+  title={`${t.nav.projects} — ${t.site.titleSuffix}`}
+  description={t.projects.subtitle}
+  locale={locale}
+  alternateEnUrl="/en/projects"
+  alternateFrUrl="/fr/projects"
+>
+  <section class="relative isolate pt-28 pb-14 md:pt-36 md:pb-20 bg-[var(--bg-primary)] overflow-hidden">
+    <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+      <div class="absolute inset-0 research-grid-bg opacity-25"></div>
+      <div
+        class="absolute inset-0"
+        style="background: radial-gradient(ellipse 60% 50% at 30% 20%, rgba(126, 196, 227, 0.035) 0%, transparent 72%), linear-gradient(to bottom, transparent 55%, var(--bg-primary) 100%);"
+      ></div>
+    </div>
+
+    <div class="container-editorial max-w-4xl space-y-6">
+      <div data-reveal style="--reveal-delay: 0ms;" class="inline-flex items-center gap-2.5">
+        <span class="h-[1px] w-4 bg-[var(--border-strong)]" aria-hidden="true"></span>
+        <p class="type-eyebrow text-[var(--accent-text)] tracking-[0.14em] uppercase">
+          {t.projects.eyebrow}
+        </p>
+        {
+          projectCards.length > 0 && (
+            <span class="font-mono-tech text-[11px] tracking-[0.12em] text-[var(--text-muted)]/65">
+              / {totalFormatted}
+            </span>
+          )
+        }
+      </div>
+
+      <h1
+        data-reveal
+        style="--reveal-delay: 85ms;"
+        class="font-display text-[clamp(2.35rem,4.5vw+1rem,4.4rem)] font-semibold leading-[1.05] tracking-[-0.04em] text-[var(--text-primary)] text-balance"
+      >
+        {
+          headingSegments.map((segment) =>
+            segment.italic ? (
+              <em class="font-serif-editorial font-medium text-[var(--text-primary)]/95">
+                {segment.text}
+              </em>
+            ) : (
+              <span>{segment.text}</span>
+            )
+          )
+        }
+      </h1>
+
+      <p
+        data-reveal
+        style="--reveal-delay: 165ms;"
+        class="type-body text-[var(--text-secondary)] max-w-2xl text-pretty"
+      >
+        {t.projects.subtitle}
+      </p>
+    </div>
+  </section>
+
+  <section class="pt-4 pb-28 md:pt-8 md:pb-40 bg-[var(--bg-primary)]">
+    <div class="container-editorial">
+      <div data-reveal style="--reveal-delay: 220ms;">
+        <ProjectsFilter
+          client:load
+          projects={projectCards}
+          categories={categories}
+          labels={{
+            allCategories: t.projects.allCategories,
+            searchPlaceholder: t.projects.searchPlaceholder,
+            featured: t.projects.featured,
+            viewProject: t.projects.viewProject,
+            emptyTitle: t.projects.emptyTitle,
+            emptyDescription: t.projects.emptyDescription,
+            resetFilters: t.projects.resetFilters,
+          }}
+        />
+      </div>
+    </div>
+  </section>
+</MainLayout>
+
+<script>
+  function initProjectsReveal() {
+    const elements = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    if (!elements.length) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      elements.forEach((el) => {
+        el.dataset.reveal = 'visible';
+      });
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const target = entry.target as HTMLElement;
+            target.dataset.reveal = 'visible';
+            obs.unobserve(target);
+          }
+        }
+      },
+      {
+        threshold: 0.1,
+        rootMargin: '0px 0px -40px 0px',
+      }
+    );
+
+    elements.forEach((el) => {
+      if (el.dataset.reveal !== 'visible') {
+        observer.observe(el);
+      }
+    });
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        observer.disconnect();
+      },
+      { once: true }
+    );
+  }
+
+  initProjectsReveal();
+  document.addEventListener('astro:after-swap', initProjectsReveal);
+</script>

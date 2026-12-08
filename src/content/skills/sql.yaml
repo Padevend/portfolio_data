@@ -1,0 +1,7 @@
+name: SQL
+category: Data Engineering
+descriptionEn: Relational querying, schema design, aggregations, and structured analytical extraction across datasets.
+descriptionFr: Requêtage relationnel, modélisation de schémas, agrégations et extraction analytique sur jeux de données structurés.
+learningStage: applied
+featured: true
+displayOrder: 2

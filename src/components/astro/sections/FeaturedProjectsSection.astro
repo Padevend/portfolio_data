@@ -1,0 +1,273 @@
+---
+import SectionHeader from '../shared/SectionHeader.astro';
+import { Icon } from '../../react/Icon';
+import { ArrowRightIcon, ArrowUpRightIcon } from '../../icons';
+import { localizePath, type Locale } from '../../../i18n/utils';
+import type { ProjectEntry } from '../../../utils/content';
+
+export interface Props {
+  locale: Locale;
+  eyebrow: string;
+  heading: string;
+  subtitle?: string;
+  ctaLabel: string;
+  viewDetailsLabel: string;
+  featuredTag: string;
+  projects: ProjectEntry[];
+  categoryLabels: Record<string, string>;
+  statusLabels: Record<string, string>;
+}
+
+const {
+  locale,
+  eyebrow,
+  heading,
+  subtitle,
+  ctaLabel,
+  viewDetailsLabel,
+  featuredTag,
+  projects,
+  categoryLabels,
+  statusLabels,
+} = Astro.props;
+
+function getStatusDotClass(status: string): string {
+  const normalized = status.toLowerCase();
+  if (
+    normalized.includes('prod') ||
+    normalized.includes('live') ||
+    normalized.includes('active') ||
+    normalized.includes('complet') ||
+    normalized.includes('deployed') ||
+    normalized.includes('termin')
+  ) {
+    return 'bg-[var(--status-success)]';
+  }
+  if (
+    normalized.includes('progress') ||
+    normalized.includes('wip') ||
+    normalized.includes('dev') ||
+    normalized.includes('cours') ||
+    normalized.includes('build')
+  ) {
+    return 'bg-[var(--status-warning)]';
+  }
+  return 'bg-[var(--accent-text)]/80';
+}
+
+const totalFormatted = String(projects.length).padStart(2, '0');
+---
+
+<section
+  id="selected-work"
+  class="relative isolate py-28 md:py-36 lg:py-44 bg-[var(--bg-primary)] overflow-hidden"
+>
+  <!-- Halo lumineux diffus sans aucune bordure ni démarcation de section -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 -z-10 opacity-55"
+    style="background: radial-gradient(ellipse 64% 50% at 50% 48%, rgba(255, 255, 255, 0.022) 0%, rgba(126, 196, 227, 0.02) 44%, rgba(0, 0, 0, 0) 76%);"
+  ></div>
+
+  <div class="container-editorial space-y-14 md:space-y-20">
+    <!-- En-tête éditorial & action secondaire -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-8">
+      <SectionHeader
+        eyebrow={eyebrow}
+        heading={heading}
+        subtitle={subtitle}
+        class="max-w-3xl"
+      />
+
+      <div
+        data-reveal
+        style="--reveal-delay: 160ms;"
+        class="flex items-center gap-5 shrink-0 self-start md:self-end"
+      >
+        <span class="hidden sm:inline-block font-mono-tech text-[11px] tracking-[0.14em] text-[var(--text-muted)]">
+          01 — {totalFormatted}
+        </span>
+
+        <a href={localizePath(locale, 'projects')} class="btn-secondary">
+          <span>{ctaLabel}</span>
+          <Icon icon={ArrowRightIcon} size={16} />
+        </a>
+      </div>
+    </div>
+
+    <!-- Index éditorial sans cadre externe ni rupture de fond -->
+    <div id="selected-work-list" class="divide-y divide-[var(--border)]/50">
+      {
+        projects.map((project, index) => {
+          const href = localizePath(locale, `projects/${project.id}`);
+          const indexLabel = String(index + 1).padStart(2, '0');
+          const statusLabel = statusLabels[project.data.status] || project.data.status;
+          const categoryLabel =
+            categoryLabels[project.data.category] || project.data.category;
+          const statusDotClass = getStatusDotClass(project.data.status);
+
+          return (
+            <article
+              data-reveal
+              data-work-row
+              style={`--reveal-delay: ${130 + index * 95}ms;`}
+              class="group relative -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-8 sm:py-10 lg:py-12 rounded-xl transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white/[0.022]"
+            >
+              <!-- Reflet radial subtil au survol -->
+              <div
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                style="background: radial-gradient(460px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(126, 196, 227, 0.055), transparent 72%);"
+              ></div>
+
+              <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 lg:gap-10 items-start">
+                <!-- Colonne 1 : Index, statut, catégorie & distinction -->
+                <div class="lg:col-span-3 flex flex-wrap lg:flex-col items-center lg:items-start justify-between lg:justify-start gap-x-4 gap-y-2.5">
+                  <div class="flex items-center gap-3">
+                    <span class="font-mono-tech text-xs tracking-[0.16em] text-[var(--accent-text)]">
+                      {indexLabel}
+                    </span>
+
+                    <span class="inline-flex items-center gap-2 font-mono-tech text-[11px] tracking-wide text-[var(--text-secondary)]">
+                      <span
+                        class={`h-1.5 w-1.5 rounded-full shrink-0 ${statusDotClass}`}
+                        aria-hidden="true"
+                      />
+                      <span>{statusLabel}</span>
+                    </span>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2.5 lg:pt-1">
+                    <span class="font-mono-tech text-[11px] tracking-[0.04em] text-[var(--text-muted)]">
+                      {categoryLabel}
+                    </span>
+
+                    {project.data.featured && (
+                      <span class="inline-flex items-center gap-1.5 font-mono-tech text-[10.5px] tracking-wide text-[var(--text-secondary)]/85">
+                        <span class="text-[var(--text-muted)]" aria-hidden="true">
+                          ·
+                        </span>
+                        <span>{featuredTag}</span>
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <!-- Colonne 2 : Titre éditorial, description & stack -->
+                <div class="lg:col-span-6 space-y-3.5">
+                  <h3 class="font-display text-[22px] sm:text-[25px] lg:text-[27px] font-medium leading-[1.2] tracking-[-0.025em] text-[var(--text-primary)] group-hover:text-white transition-colors">
+                    <a
+                      href={href}
+                      class="after:absolute after:inset-0 focus-visible:outline-none"
+                    >
+                      {project.data.title}
+                    </a>
+                  </h3>
+
+                  <p class="font-sans-body text-[15px] sm:text-[15.5px] leading-[1.68] tracking-[-0.01em] text-[var(--text-secondary)] max-w-[60ch]">
+                    {project.data.description}
+                  </p>
+
+                  {project.data.technologies.length > 0 && (
+                    <ul
+                      class="flex flex-wrap gap-1.5 sm:gap-2 pt-2"
+                      aria-label={project.data.title}
+                    >
+                      {project.data.technologies.map((tech) => (
+                        <li class="inline-flex items-center rounded-[2px] border border-[var(--border)] bg-white/[0.02] px-2.5 py-1 font-mono-tech text-[11px] leading-none tracking-[0.02em] text-[var(--text-muted)] group-hover:border-[var(--border-strong)] group-hover:text-[var(--text-secondary)] transition-colors duration-200">
+                          {tech}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                <!-- Colonne 3 : Action contextuelle -->
+                <div class="lg:col-span-3 flex items-center justify-between lg:justify-end pt-2 lg:pt-1">
+                  <span class="lg:hidden font-mono-tech text-[10px] tracking-[0.14em] uppercase text-[var(--text-muted)]/60">
+                    {indexLabel} / {totalFormatted}
+                  </span>
+
+                  <span class="inline-flex items-center gap-2 font-sans-body text-[13.5px] font-medium tracking-[-0.01em] text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">
+                    <span>{viewDetailsLabel}</span>
+                    <span class="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border)] bg-white/[0.02] text-[var(--text-secondary)] group-hover:border-[var(--border-strong)] group-hover:bg-white/[0.06] group-hover:text-[var(--text-primary)] transition-all duration-200">
+                      <Icon
+                        icon={ArrowUpRightIcon}
+                        size={14}
+                        className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      />
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  function initSelectedWorkInteractions() {
+    const list = document.getElementById('selected-work-list');
+    if (list) {
+      const rows = list.querySelectorAll<HTMLElement>('[data-work-row]');
+      rows.forEach((row) => {
+        row.addEventListener(
+          'pointermove',
+          (e) => {
+            const rect = row.getBoundingClientRect();
+            row.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+            row.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+          },
+          { passive: true }
+        );
+      });
+    }
+
+    const revealElements = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    if (!revealElements.length) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      revealElements.forEach((el) => {
+        el.dataset.reveal = 'visible';
+      });
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const target = entry.target as HTMLElement;
+            target.dataset.reveal = 'visible';
+            obs.unobserve(target);
+          }
+        }
+      },
+      {
+        threshold: 0.12,
+        rootMargin: '0px 0px -48px 0px',
+      }
+    );
+
+    revealElements.forEach((el) => {
+      if (el.dataset.reveal !== 'visible') {
+        observer.observe(el);
+      }
+    });
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        observer.disconnect();
+      },
+      { once: true }
+    );
+  }
+
+  initSelectedWorkInteractions();
+  document.addEventListener('astro:after-swap', initSelectedWorkInteractions);
+</script>

@@ -1,0 +1,7 @@
+name: Python
+category: Programming
+descriptionEn: Primary programming language for machine learning experimentation, data processing pipelines, and automation scripts.
+descriptionFr: Langage principal utilisé pour l'expérimentation en machine learning, le traitement de données et l'automatisation.
+learningStage: applied
+featured: true
+displayOrder: 1

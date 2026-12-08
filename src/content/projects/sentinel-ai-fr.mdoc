@@ -1,0 +1,40 @@
+---
+title: Sentinel AI — Agent de Code Intelligent
+locale: fr
+translationKey: sentinel-ai
+description: >-
+  Exploration des agents de code intelligents, des modèles de langage et des techniques d'orchestration, avec une attention particulière portée aux modèles légers et aux environnements contraints.
+longDescription: >-
+  Sentinel AI étudie comment orchestrer des modèles de langage avec des appels d'outils structurés, la sélection ciblée de contexte et des boucles de vérification pour assister le développement logiciel — en particulier lorsque la mémoire et le calcul sont limités.
+category: Artificial Intelligence
+status: prototype
+featured: true
+displayOrder: 2
+technologies:
+  - Python
+  - PyTorch
+  - Linux
+  - Git
+  - Docker
+publicationDate: 2026-08-15
+problemStatement: >-
+  La majorité des agents de développement supposent une grande capacité d'inférence cloud et de larges fenêtres de contexte. Dans des environnements contraints, la latence, la mémoire et la taille réduite des modèles imposent des choix architecturaux spécifiques.
+objectives:
+  - Étudier les boucles d'appels d'outils structurés et le ciblage déterministe du contexte.
+  - Explorer des schémas d'orchestration réduisant la consommation superflue de jetons.
+  - Observer le comportement de modèles légers lorsqu'ils sont couplés à des étapes explicites de vérification.
+methodology: >-
+  Prototypage itératif de briques modulaires : primitives d'inspection de fichiers, génération ciblée de modifications, boucles de retour d'exécution et suivi structuré d'état.
+architecture: >-
+  Boucle modulaire séparant la sélection du contexte, la proposition d'action, l'exécution contrôlée et la vérification avant validation.
+challenges: >-
+  Gestion de la troncature du contexte, prévention des erreurs en cascade sur des tâches multi-étapes et fiabilité comportementale sur des modèles compacts.
+limitations: >-
+  Prototype expérimental dédié à l'apprentissage architectural et à l'orchestration, sans prétendre rivaliser avec des assistants cloud de production.
+futureWork: >-
+  Évaluer des séries de tâches structurées sur des modèles quantifiés locaux et formaliser une taxonomie des erreurs d'orchestration.
+---
+
+Sentinel AI constitue un terrain d'expérimentation pour comprendre **l'orchestration agentique sous contraintes**.
+
+En décomposant l'assistance logicielle en transitions d'état explicites — observation, planification, modification ciblée et vérification — ce projet explore comment la structure d'orchestration peut compenser des ressources de calcul limitées.

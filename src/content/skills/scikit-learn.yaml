@@ -1,0 +1,7 @@
+name: Scikit-learn
+category: Machine Learning
+descriptionEn: Classical machine learning pipelines, feature preprocessing, baseline modeling, and cross-validation.
+descriptionFr: Pipelines de machine learning classique, prétraitement de variables, modèles de référence et validation croisée.
+learningStage: applied
+featured: true
+displayOrder: 5

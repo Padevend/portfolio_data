@@ -1,0 +1,35 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import { getLocaleFromUrl, localizePath } from '../i18n/utils';
+
+export const prerender = true;
+
+const locale = getLocaleFromUrl(Astro.url);
+const isFr = locale === 'fr';
+---
+
+<MainLayout
+  title={isFr ? 'Page introuvable — Pavel Mbah Ndam' : 'Page Not Found — Pavel Mbah Ndam'}
+  description={isFr ? 'La page demandée est introuvable.' : 'The requested page could not be found.'}
+  locale={locale}
+>
+  <section class="py-24 md:py-36 research-grid-bg">
+    <div class="container-editorial max-w-2xl space-y-6">
+      <p class="type-eyebrow text-[var(--accent-text)]">404</p>
+      <h1 class="type-section text-[var(--text-primary)]">
+        {isFr ? 'Page introuvable.' : 'Page not found.'}
+      </h1>
+      <p class="type-body text-[var(--text-secondary)]">
+        {
+          isFr
+            ? "La ressource demandée n'existe pas ou a été déplacée."
+            : 'The requested resource does not exist or has been moved.'
+        }
+      </p>
+      <div class="flex flex-wrap gap-3 pt-2">
+        <a href={localizePath('en')} class="btn-primary">English Home</a>
+        <a href={localizePath('fr')} class="btn-secondary">Accueil Français</a>
+      </div>
+    </div>
+  </section>
+</MainLayout>

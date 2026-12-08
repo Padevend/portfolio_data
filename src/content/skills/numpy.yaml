@@ -1,0 +1,7 @@
+name: NumPy
+category: Data Science
+descriptionEn: Numerical array computation, linear algebra operations, and vectorized scientific processing.
+descriptionFr: Calcul numérique matriciel, algèbre linéaire et opérations scientifiques vectorisées.
+learningStage: applied
+featured: true
+displayOrder: 6

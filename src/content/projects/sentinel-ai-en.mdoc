@@ -1,0 +1,40 @@
+---
+title: Sentinel AI — Intelligent Coding Agent
+locale: en
+translationKey: sentinel-ai
+description: >-
+  An exploration of intelligent coding agents, language models and orchestration techniques, with particular attention to lightweight models and resource-constrained environments.
+longDescription: >-
+  Sentinel AI investigates how language models can be orchestrated with structured tool use, context retrieval, and verification loops to assist software engineering workflows—specifically examining how smaller, resource-efficient models behave under tight compute and memory constraints.
+category: Artificial Intelligence
+status: prototype
+featured: true
+displayOrder: 2
+technologies:
+  - Python
+  - PyTorch
+  - Linux
+  - Git
+  - Docker
+publicationDate: 2026-08-15
+problemStatement: >-
+  Most agentic coding systems assume abundant cloud inference capacity and large context windows. In resource-constrained environments, high latency, memory limits, and smaller model reasoning capacity create distinct architectural bottlenecks.
+objectives:
+  - Study structured tool-calling loops and deterministic context-scoping strategies for coding agents.
+  - Explore orchestration patterns that reduce unnecessary token consumption and keep prompts focused.
+  - Investigate how lightweight models perform when paired with explicit workspace verification steps.
+methodology: >-
+  Iterative prototyping of modular agent components: file inspection primitives, constrained patch generation, command verification feedback loops, and structured state tracking.
+architecture: >-
+  Modular loop separating context selection, reasoning/action proposal, deterministic execution sandbox, and verification feedback before committing changes.
+challenges: >-
+  Managing context truncation, preventing cascading tool errors in multi-step tasks, and maintaining predictable behavior with smaller parameter models.
+limitations: >-
+  Experimental prototype focused on architectural learning and orchestration patterns rather than competing with production cloud coding assistants.
+futureWork: >-
+  Evaluate structured task suites across quantized local models and formalize failure-mode taxonomies for lightweight agent orchestration.
+---
+
+Sentinel AI serves as an applied laboratory for understanding **agentic orchestration under constraints**.
+
+By decomposing coding assistance into explicit state transitions—observation, planning, targeted modification, and verification—this exploration investigates where orchestration structure can compensate for limited raw model scale.

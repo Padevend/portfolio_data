@@ -1,0 +1,7 @@
+name: Pandas
+category: Data Science
+descriptionEn: Tabular data cleaning, transformation, time-series indexing, and exploratory analysis.
+descriptionFr: Nettoyage, transformation de données tabulaires, séries temporelles et analyse exploratoire.
+learningStage: applied
+featured: true
+displayOrder: 7

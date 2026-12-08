@@ -1,0 +1,81 @@
+---
+export interface Props {
+  eyebrow: string;
+  heading: string;
+  subtitle?: string;
+  align?: 'left' | 'center';
+  class?: string;
+}
+
+const {
+  eyebrow,
+  heading,
+  subtitle,
+  align = 'left',
+  class: className = '',
+} = Astro.props;
+
+type HeadingSegment = { text: string; italic: boolean };
+
+function parseEditorialHeading(raw: string): HeadingSegment[] {
+  if (!raw.includes('*')) {
+    return [{ text: raw, italic: false }];
+  }
+
+  return raw
+    .split(/(\*[^*]+\*)/g)
+    .filter(Boolean)
+    .map((part) =>
+      part.startsWith('*') && part.endsWith('*')
+        ? { text: part.slice(1, -1), italic: true }
+        : { text: part, italic: false }
+    );
+}
+
+const headingSegments = parseEditorialHeading(heading);
+const alignmentClasses =
+  align === 'center' ? 'items-center text-center mx-auto' : 'items-start text-left';
+---
+
+<header class={`flex flex-col space-y-5 ${alignmentClasses} ${className}`}>
+  <div
+    data-reveal
+    style="--reveal-delay: 0ms;"
+    class="inline-flex items-center gap-2.5"
+  >
+    <span class="h-[1px] w-4 bg-[var(--border-strong)]" aria-hidden="true"></span>
+    <p class="type-eyebrow text-[var(--text-muted)] tracking-[0.12em] uppercase">
+      {eyebrow}
+    </p>
+  </div>
+
+  <h2
+    data-reveal
+    style="--reveal-delay: 90ms;"
+    class="type-section text-[var(--text-primary)] max-w-3xl text-balance"
+  >
+    {
+      headingSegments.map((segment) =>
+        segment.italic ? (
+          <em class="font-serif-editorial font-medium text-white/95">
+            {segment.text}
+          </em>
+        ) : (
+          <span>{segment.text}</span>
+        )
+      )
+    }
+  </h2>
+
+  {
+    subtitle && (
+      <p
+        data-reveal
+        style="--reveal-delay: 170ms;"
+        class="type-body text-[var(--text-secondary)] max-w-2xl text-pretty"
+      >
+        {subtitle}
+      </p>
+    )
+  }
+</header>

@@ -1,0 +1,7 @@
+name: Docker
+category: Tools & Infrastructure
+descriptionEn: Containerizing Python environments and data services for consistent, reproducible execution.
+descriptionFr: Conteneurisation d'environnements Python et de services de données pour une exécution reproductible.
+learningStage: foundational
+featured: true
+displayOrder: 14

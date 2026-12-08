@@ -1,0 +1,7 @@
+name: PostgreSQL
+category: Data Engineering
+descriptionEn: Relational database storage, indexing, analytical SQL queries, and structured data persistence.
+descriptionFr: Stockage relationnel, indexation, requêtes SQL analytiques et persistance structurée des données.
+learningStage: applied
+featured: true
+displayOrder: 8

@@ -1,0 +1,41 @@
+---
+title: OMEA — Observatory for Monitoring Epidemic Anomalies
+locale: en
+translationKey: omea
+description: >-
+  An exploratory research project investigating machine learning approaches for detecting epidemiological anomalies and anticipating their evolution through the analysis of multiple data sources.
+longDescription: >-
+  OMEA (Observatory for Monitoring Epidemic Anomalies) is an exploratory research initiative examining how multi-source epidemiological signals can be structured, normalized, and analyzed using machine learning methods to surface early anomaly patterns before outbreaks escalate.
+category: Research
+status: exploring
+featured: true
+displayOrder: 1
+technologies:
+  - Python
+  - Pandas
+  - NumPy
+  - Scikit-learn
+  - PostgreSQL
+  - Jupyter
+publicationDate: 2026-09-01
+problemStatement: >-
+  Epidemiological surveillance often relies on delayed, fragmented reporting across institutions and regions. Identifying unusual shifts early requires combining heterogeneous signals while accounting for reporting noise, missing intervals, and seasonal baselines.
+objectives:
+  - Investigate data normalization pipelines for heterogeneous epidemiological and contextual data sources.
+  - Compare classical statistical baselines and unsupervised machine learning techniques for anomaly detection in time-indexed health indicators.
+  - Study how multi-source signal aggregation affects early-warning sensitivity versus false-alarm rate.
+methodology: >-
+  The exploration begins with structured ingestion and temporal alignment of public or simulated time-series records, followed by baseline decomposition (trend and seasonality) and evaluation of anomaly scoring methods in controlled notebook experiments.
+architecture: >-
+  Conceptual pipeline structured in four stages: multi-source ingestion, temporal validation and cleaning, feature & baseline computation, and an analytical scoring layer for flagging anomalous trajectories.
+challenges: >-
+  Working with inconsistent reporting frequencies, missing values, and distinguishing structural data-entry artifacts from genuine epidemiological anomalies.
+limitations: >-
+  Currently an exploratory academic research project; no clinical deployment or validated real-world epidemiological benchmark results are claimed at this stage.
+futureWork: >-
+  Formalize reproducible evaluation protocols on standardized public epidemiological time series and explore lightweight forecasting models for short-horizon trajectory analysis.
+---
+
+OMEA is motivated by a fundamental data engineering and machine learning question: **how can noisy, asynchronous multi-source records be turned into interpretable early signals?**
+
+Rather than treating anomaly detection purely as a black-box classification task, this exploration emphasizes transparent preprocessing, temporal alignment, and baseline comparison so that flagged anomalies remain explainable to domain analysts.

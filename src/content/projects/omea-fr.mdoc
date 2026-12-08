@@ -1,0 +1,41 @@
+---
+title: OMEA — Observatoire de Surveillance des Anomalies Épidémiques
+locale: fr
+translationKey: omea
+description: >-
+  Projet de recherche exploratoire étudiant les approches de machine learning pour la détection d'anomalies épidémiologiques et l'anticipation de leur évolution à partir de sources de données multiples.
+longDescription: >-
+  OMEA (Observatory for Monitoring Epidemic Anomalies) est une démarche de recherche exploratoire examinant comment structurer, normaliser et analyser des signaux épidémiologiques multi-sources par le machine learning afin d'identifier précocement des trajectoires atypiques.
+category: Research
+status: exploring
+featured: true
+displayOrder: 1
+technologies:
+  - Python
+  - Pandas
+  - NumPy
+  - Scikit-learn
+  - PostgreSQL
+  - Jupyter
+publicationDate: 2026-09-01
+problemStatement: >-
+  La surveillance épidémiologique repose souvent sur des remontées fragmentées et différées entre institutions. Repérer tôt des variations inhabituelles exige de combiner des signaux hétérogènes tout en gérant le bruit de collecte, les données manquantes et les cycles saisonniers.
+objectives:
+  - Étudier des pipelines de normalisation pour des sources de données épidémiologiques hétérogènes.
+  - Comparer des références statistiques classiques et des méthodes de machine learning non supervisé pour la détection d'anomalies temporelles.
+  - Analyser l'impact de l'agrégation multi-sources sur le compromis entre sensibilité précoce et fausses alertes.
+methodology: >-
+  La démarche repose sur l'ingestion structurée et l'alignement temporel de séries chronologiques, suivis d'une décomposition tendance/saisonnalité et de l'évaluation de scores d'anomalie en cahiers d'expérimentation.
+architecture: >-
+  Pipeline conceptuel en quatre étapes : ingestion multi-sources, validation et nettoyage temporel, calcul de variables et de lignes de base, puis couche de scoring analytique.
+challenges: >-
+  Gestion des fréquences de publication irrégulières, des valeurs manquantes et distinction entre artefacts de saisie et véritables anomalies épidémiologiques.
+limitations: >-
+  Projet de recherche exploratoire en cours d'étude ; aucun déploiement clinique ni résultat de benchmark validé sur le terrain n'est revendiqué à ce stade.
+futureWork: >-
+  Formaliser un protocole d'évaluation reproductible sur des séries publiques standardisées et étudier des modèles prédictifs légers à court horizon.
+---
+
+OMEA part d'une question fondamentale d'ingénierie des données et de machine learning : **comment transformer des enregistrements multi-sources bruités et asynchrones en signaux précoces interprétables ?**
+
+Plutôt que d'aborder la détection d'anomalies comme une boîte noire, cette exploration met l'accent sur la transparence du prétraitement, l'alignement temporel et la comparaison rigoureuse avec des modèles de référence.

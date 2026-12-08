@@ -1,0 +1,137 @@
+---
+import { ThemeToggle } from '../../react/ThemeToggle';
+import { LanguageSwitcher } from '../../react/LanguageSwitcher';
+import { MobileNavigation } from '../../react/MobileNavigation';
+import { localizePath, type Locale } from '../../../i18n/utils';
+
+export interface NavItemConfig {
+  key: 'home' | 'projects' | 'skills' | 'blog' | 'contact';
+  label: string;
+  href: string;
+  active: boolean;
+}
+
+export interface Props {
+  shortName: string;
+  locale: Locale;
+  navItems: NavItemConfig[];
+  enHref: string;
+  frHref: string;
+  themeLabels: {
+    label: string;
+    light: string;
+    dark: string;
+    system: string;
+  };
+  languageLabel: string;
+  menuOpenLabel: string;
+  menuCloseLabel: string;
+}
+
+const {
+  shortName,
+  locale,
+  navItems,
+  enHref,
+  frHref,
+  themeLabels,
+  languageLabel,
+  menuOpenLabel,
+  menuCloseLabel,
+} = Astro.props;
+---
+
+<header
+  id="site-header"
+  data-scrolled="false"
+  class="fixed top-0 inset-x-0 z-40 h-[72px] border-b border-transparent bg-transparent transition-[background-color,border-color,backdrop-filter] duration-200 ease-[cubic-bezier(0.27,0,0.51,1)] data-[scrolled=true]:border-[var(--border)] data-[scrolled=true]:bg-[var(--nav-backdrop)] data-[scrolled=true]:backdrop-blur-md"
+>
+  <div class="container-editorial h-full flex items-center justify-between gap-6">
+    <!-- Logotype Space Grotesk 700 -->
+    <a
+      href={localizePath(locale)}
+      class="font-brand text-[17px] tracking-[-0.03em] text-[var(--text-primary)] hover:opacity-80 transition-opacity shrink-0"
+    >
+      {shortName}
+    </a>
+
+    <!-- Navigation centrale épurée -->
+    <nav aria-label="Main navigation" class="hidden md:flex items-center gap-8">
+      {
+        navItems.map((item) => (
+          <a
+            href={item.href}
+            aria-current={item.active ? 'page' : undefined}
+            class={`relative font-sans-body text-[13px] tracking-[-0.01em] py-1 transition-colors duration-200 ${
+              item.active
+                ? 'text-[var(--text-primary)] font-medium'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            {item.label}
+            {item.active && (
+              <span
+                aria-hidden="true"
+                class="absolute inset-x-0 -bottom-0.5 mx-auto h-[1px] w-3 bg-[var(--text-primary)]/70"
+              />
+            )}
+          </a>
+        ))
+      }
+    </nav>
+
+    <!-- Contrôles utilitaires quasi imperceptibles -->
+    <div
+      class="hidden md:flex items-center gap-2 shrink-0 opacity-35 hover:opacity-95 focus-within:opacity-95 transition-opacity duration-300"
+    >
+      <LanguageSwitcher
+        client:load
+        currentLocale={locale}
+        enHref={enHref}
+        frHref={frHref}
+        ariaLabel={languageLabel}
+      />
+      <span class="h-2.5 w-[1px] bg-[var(--border-strong)]" aria-hidden="true"></span>
+      <ThemeToggle client:load labels={themeLabels} />
+    </div>
+
+    <!-- Navigation Mobile -->
+    <MobileNavigation
+      client:load
+      items={navItems.map((i) => ({ label: i.label, href: i.href, active: i.active }))}
+      currentLocale={locale}
+      enHref={enHref}
+      frHref={frHref}
+      themeLabels={themeLabels}
+      languageLabel={languageLabel}
+      menuOpenLabel={menuOpenLabel}
+      menuCloseLabel={menuCloseLabel}
+    />
+  </div>
+</header>
+
+<script>
+  function initHeaderScroll() {
+    const header = document.getElementById('site-header');
+    if (!header) return;
+
+    const updateScrollState = () => {
+      const isScrolled = window.scrollY > 18;
+      header.dataset.scrolled = isScrolled ? 'true' : 'false';
+    };
+
+    updateScrollState();
+    window.addEventListener('scroll', updateScrollState, { passive: true });
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        window.removeEventListener('scroll', updateScrollState);
+      },
+      { once: true }
+    );
+  }
+
+  initHeaderScroll();
+  document.addEventListener('astro:after-swap', initHeaderScroll);
+</script>

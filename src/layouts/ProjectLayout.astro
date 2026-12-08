@@ -1,0 +1,498 @@
+---
+import MainLayout from './MainLayout.astro';
+import { Icon } from '../components/react/Icon';
+import {
+  ArrowLeftIcon,
+  GithubIcon,
+  ExternalLinkIcon,
+  CalendarIcon,
+} from '../components/icons';
+import {
+  formatDate,
+  localizePath,
+  useTranslations,
+  type Locale,
+} from '../i18n/utils';
+import type { ProjectEntry } from '../utils/content';
+import { buildCreativeWorkSchema } from '../utils/seo';
+
+export interface Props {
+  project: ProjectEntry;
+  locale: Locale;
+  alternateEnUrl?: string;
+  alternateFrUrl?: string;
+  isFallbackTranslation?: boolean;
+}
+
+const {
+  project,
+  locale,
+  alternateEnUrl,
+  alternateFrUrl,
+  isFallbackTranslation = false,
+} = Astro.props;
+
+const t = useTranslations(locale);
+const d = project.data;
+
+const siteBase = Astro.site ? Astro.site.toString().replace(/\/$/, '') : Astro.url.origin;
+const canonicalUrl = new URL(Astro.url.pathname, siteBase).toString();
+
+const jsonLd = buildCreativeWorkSchema({
+  name: d.title,
+  description: d.seoDescription || d.description,
+  url: canonicalUrl,
+  author: 'Pavel Mbah Ndam',
+  inLanguage: d.locale,
+  keywords: d.technologies,
+  datePublished: d.publicationDate ? d.publicationDate.toISOString() : undefined,
+  codeRepository: d.githubUrl || undefined,
+});
+
+const narrativeSections = [
+  { key: 'problemStatement', label: t.projects.detail.problemStatement, value: d.problemStatement },
+  { key: 'methodology', label: t.projects.detail.methodology, value: d.methodology },
+  { key: 'architecture', label: t.projects.detail.architecture, value: d.architecture },
+  { key: 'experiments', label: t.projects.detail.experiments, value: d.experiments },
+  { key: 'results', label: t.projects.detail.results, value: d.results },
+  { key: 'challenges', label: t.projects.detail.challenges, value: d.challenges },
+  { key: 'limitations', label: t.projects.detail.limitations, value: d.limitations },
+  { key: 'futureWork', label: t.projects.detail.futureWork, value: d.futureWork },
+].filter((section) => Boolean(section.value && section.value.trim().length > 0));
+
+const categoryLabel = t.projects.categories[d.category] || d.category;
+const statusLabel = t.projects.statuses[d.status] || d.status;
+const hasSlotContent = Astro.slots.has('default');
+
+function getStatusDotClass(status: string): string {
+  const normalized = status.toLowerCase();
+  if (
+    normalized.includes('prod') ||
+    normalized.includes('live') ||
+    normalized.includes('active') ||
+    normalized.includes('complet') ||
+    normalized.includes('deployed') ||
+    normalized.includes('termin')
+  ) {
+    return 'bg-[var(--status-success)]';
+  }
+  if (
+    normalized.includes('progress') ||
+    normalized.includes('wip') ||
+    normalized.includes('dev') ||
+    normalized.includes('cours') ||
+    normalized.includes('build')
+  ) {
+    return 'bg-[var(--status-warning)]';
+  }
+  return 'bg-[var(--accent-text)]/80';
+}
+
+const statusDotClass = getStatusDotClass(d.status);
+const sectionStartIndex = d.objectives.length > 0 ? 2 : 1;
+---
+
+<MainLayout
+  title={d.seoTitle || `${d.title} — ${t.site.titleSuffix}`}
+  description={d.seoDescription || d.description}
+  locale={locale}
+  alternateEnUrl={alternateEnUrl}
+  alternateFrUrl={alternateFrUrl}
+  ogImage={d.thumbnail}
+  jsonLd={jsonLd}
+>
+  <article class="relative isolate pt-24 pb-28 md:pt-32 md:pb-40 bg-[var(--bg-primary)] overflow-hidden">
+    <!-- Arrière-plan atmosphérique subtil sans rupture ni bordure de section -->
+    <div class="pointer-events-none absolute inset-x-0 top-0 h-[560px] -z-10 overflow-hidden" aria-hidden="true">
+      <div class="absolute inset-0 research-grid-bg opacity-25"></div>
+      <div
+        class="absolute inset-0"
+        style="background: radial-gradient(ellipse 62% 52% at 32% 18%, rgba(126, 196, 227, 0.04) 0%, rgba(255, 255, 255, 0.012) 45%, transparent 75%), linear-gradient(to bottom, transparent 48%, var(--bg-primary) 100%);"
+      ></div>
+    </div>
+
+    <div class="container-editorial space-y-14 md:space-y-20">
+      <!-- Fil d'Ariane & notice éventuelle de traduction -->
+      <div
+        data-reveal
+        style="--reveal-delay: 0ms;"
+        class="flex flex-wrap items-center justify-between gap-4"
+      >
+        <a
+          href={localizePath(locale, 'projects')}
+          class="group inline-flex items-center gap-2 font-mono-tech text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+        >
+          <Icon
+            icon={ArrowLeftIcon}
+            size={14}
+            className="text-[var(--text-muted)] transition-transform duration-200 group-hover:-translate-x-0.5 group-hover:text-[var(--accent-text)]"
+          />
+          <span>{t.projects.backToProjects}</span>
+        </a>
+
+        {isFallbackTranslation && (
+          <p class="font-mono-tech text-[11px] px-3 py-1 rounded-full border border-white/[0.08] bg-white/[0.02] text-[var(--text-secondary)]">
+            {t.projects.fallbackTranslationNotice}
+          </p>
+        )}
+      </div>
+
+      <!-- En-tête éditorial sans bordure inférieure lourde -->
+      <header class="max-w-4xl space-y-7">
+        <div
+          data-reveal
+          style="--reveal-delay: 60ms;"
+          class="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono-tech text-xs"
+        >
+          <span class="tracking-[0.08em] uppercase text-[var(--accent-text)]">
+            {categoryLabel}
+          </span>
+
+          <span class="text-white/[0.15]" aria-hidden="true">/</span>
+
+          <span class="inline-flex items-center gap-2 text-[var(--text-secondary)]">
+            <span class={`h-1.5 w-1.5 rounded-full shrink-0 ${statusDotClass}`} aria-hidden="true" />
+            <span>{statusLabel}</span>
+          </span>
+
+          {d.publicationDate && (
+            <>
+              <span class="text-white/[0.15]" aria-hidden="true">/</span>
+              <span class="inline-flex items-center gap-1.5 text-[var(--text-muted)]">
+                <Icon icon={CalendarIcon} size={13} />
+                <span>{formatDate(d.publicationDate, locale)}</span>
+              </span>
+            </>
+          )}
+        </div>
+
+        <h1
+          data-reveal
+          style="--reveal-delay: 120ms;"
+          class="font-display text-[clamp(2.15rem,4.2vw+1rem,4rem)] font-semibold leading-[1.07] tracking-[-0.035em] text-[var(--text-primary)] text-balance"
+        >
+          {d.title}
+        </h1>
+
+        <p
+          data-reveal
+          style="--reveal-delay: 180ms;"
+          class="font-sans-body text-[17px] sm:text-[19px] leading-[1.68] tracking-[-0.012em] text-[var(--text-secondary)] max-w-3xl text-pretty"
+        >
+          {d.longDescription || d.description}
+        </p>
+
+        {(d.githubUrl || d.demoUrl) && (
+          <div
+            data-reveal
+            style="--reveal-delay: 240ms;"
+            class="flex flex-wrap items-center gap-3.5 pt-2"
+          >
+            {d.demoUrl && (
+              <a
+                href={d.demoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-primary"
+              >
+                <span>{t.projects.detail.demo}</span>
+                <Icon icon={ExternalLinkIcon} size={15} />
+              </a>
+            )}
+            {d.githubUrl && (
+              <a
+                href={d.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-secondary"
+              >
+                <Icon icon={GithubIcon} size={15} />
+                <span>{t.projects.detail.github}</span>
+              </a>
+            )}
+          </div>
+        )}
+      </header>
+
+      <!-- Visuel principal -->
+      {d.thumbnail && (
+        <figure
+          data-reveal
+          style="--reveal-delay: 260ms;"
+          class="overflow-hidden rounded-2xl border border-white/[0.06] bg-white/[0.015]"
+        >
+          <img
+            src={d.thumbnail}
+            alt={d.title}
+            class="w-full max-h-[540px] object-cover"
+          />
+        </figure>
+      )}
+
+      <!-- Grille éditoriale principale (8 colonnes contenu / 4 colonnes fiche technique sticky) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start pt-2">
+        <div class="lg:col-span-8 space-y-14 md:space-y-16">
+          <!-- Objectifs -->
+          {d.objectives.length > 0 && (
+            <section
+              data-reveal
+              style="--reveal-delay: 80ms;"
+              class="space-y-5"
+            >
+              <div class="flex items-baseline gap-3">
+                <span class="font-mono-tech text-xs tracking-[0.16em] text-[var(--accent-text)]">
+                  01
+                </span>
+                <h2 class="font-display text-2xl sm:text-[26px] font-medium tracking-[-0.025em] text-[var(--text-primary)]">
+                  {t.projects.detail.objectives}
+                </h2>
+              </div>
+
+              <ul class="space-y-3 border-l border-[var(--accent-text)]/35 pl-5 sm:pl-7 max-w-[65ch]">
+                {d.objectives.map((obj) => (
+                  <li class="font-sans-body text-[15px] sm:text-[15.5px] leading-[1.72] tracking-[-0.01em] text-[var(--text-secondary)]">
+                    {obj}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <!-- Sections structurées de recherche & ingénierie -->
+          {narrativeSections.map((section, idx) => {
+            const sectionNumber = String(sectionStartIndex + idx).padStart(2, '0');
+            return (
+              <section
+                data-reveal
+                style={`--reveal-delay: ${Math.min(80 + idx * 45, 260)}ms;`}
+                class="space-y-4 pt-12 border-t border-white/[0.05]"
+              >
+                <div class="flex items-baseline gap-3">
+                  <span class="font-mono-tech text-xs tracking-[0.16em] text-[var(--accent-text)]">
+                    {sectionNumber}
+                  </span>
+                  <h2 class="font-display text-2xl sm:text-[26px] font-medium tracking-[-0.025em] text-[var(--text-primary)]">
+                    {section.label}
+                  </h2>
+                </div>
+
+                <p class="font-sans-body text-[15.5px] sm:text-[16px] leading-[1.78] tracking-[-0.01em] text-[var(--text-secondary)] max-w-[65ch] whitespace-pre-line">
+                  {section.value}
+                </p>
+              </section>
+            );
+          })}
+
+          <!-- Contenu éditorial libre (Markdoc / MDX) -->
+          {hasSlotContent && (
+            <section
+              data-reveal
+              style="--reveal-delay: 120ms;"
+              class="pt-12 border-t border-white/[0.05]"
+            >
+              <div class="editorial-prose max-w-[65ch]">
+                <slot />
+              </div>
+            </section>
+          )}
+
+          <!-- Galerie complémentaire -->
+          {d.gallery.length > 0 && (
+            <section
+              data-reveal
+              style="--reveal-delay: 120ms;"
+              class="pt-12 border-t border-white/[0.05]"
+            >
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                {d.gallery.map((imgSrc, i) => {
+                  const isOddLast =
+                    d.gallery.length >= 3 &&
+                    d.gallery.length % 2 === 1 &&
+                    i === d.gallery.length - 1;
+
+                  return (
+                    <figure
+                      class={`overflow-hidden rounded-xl border border-white/[0.06] bg-white/[0.015] ${
+                        isOddLast ? 'sm:col-span-2' : ''
+                      }`}
+                    >
+                      <img
+                        src={imgSrc}
+                        alt={`${d.title} — ${i + 1}`}
+                        class="w-full h-full object-cover"
+                        loading="lazy"
+                      />
+                    </figure>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+        </div>
+
+        <!-- Fiche technique latérale épinglée -->
+        <aside
+          data-reveal
+          style="--reveal-delay: 140ms;"
+          class="lg:col-span-4 lg:sticky lg:top-28"
+        >
+          <dl class="rounded-2xl border border-white/[0.06] bg-white/[0.012] p-6 sm:p-8 divide-y divide-white/[0.05]">
+            <div class="pb-5 space-y-1.5">
+              <dt class="font-mono-tech text-[10.5px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                {t.projects.detail.category}
+              </dt>
+              <dd class="font-sans-body text-[14.5px] font-medium text-[var(--text-primary)]">
+                {categoryLabel}
+              </dd>
+            </div>
+
+            <div class="py-5 space-y-1.5">
+              <dt class="font-mono-tech text-[10.5px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                {t.projects.detail.status}
+              </dt>
+              <dd class="inline-flex items-center gap-2 font-sans-body text-[14.5px] font-medium text-[var(--text-primary)]">
+                <span class={`h-1.5 w-1.5 rounded-full shrink-0 ${statusDotClass}`} aria-hidden="true" />
+                <span>{statusLabel}</span>
+              </dd>
+            </div>
+
+            {d.publicationDate && (
+              <div class="py-5 space-y-1.5">
+                <dt class="font-mono-tech text-[10.5px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                  Date
+                </dt>
+                <dd class="font-mono-tech text-xs text-[var(--text-secondary)]">
+                  {formatDate(d.publicationDate, locale)}
+                </dd>
+              </div>
+            )}
+
+            {d.technologies.length > 0 && (
+              <div class="py-5 space-y-3">
+                <dt class="font-mono-tech text-[10.5px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                  {t.projects.detail.technologies}
+                </dt>
+                <dd class="flex flex-wrap gap-1.5">
+                  {d.technologies.map((tech) => (
+                    <span class="inline-flex items-center rounded-[2px] border border-white/[0.06] bg-white/[0.02] px-2.5 py-1 font-mono-tech text-[11px] leading-none tracking-[0.02em] text-[var(--text-secondary)]">
+                      {tech}
+                    </span>
+                  ))}
+                </dd>
+              </div>
+            )}
+
+            {(d.githubUrl || d.demoUrl) && (
+              <div class="pt-5 space-y-3">
+                <dt class="font-mono-tech text-[10.5px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                  {t.projects.detail.links}
+                </dt>
+                <dd class="flex flex-col gap-2.5 font-sans-body text-[14px]">
+                  {d.githubUrl && (
+                    <a
+                      href={d.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="group inline-flex items-center justify-between gap-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                    >
+                      <span class="inline-flex items-center gap-2">
+                        <Icon icon={GithubIcon} size={15} className="text-[var(--text-muted)] group-hover:text-[var(--accent-text)] transition-colors" />
+                        <span>{t.projects.detail.github}</span>
+                      </span>
+                      <span class="font-mono-tech text-xs text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors">
+                        ↗
+                      </span>
+                    </a>
+                  )}
+                  {d.demoUrl && (
+                    <a
+                      href={d.demoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="group inline-flex items-center justify-between gap-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                    >
+                      <span class="inline-flex items-center gap-2">
+                        <Icon icon={ExternalLinkIcon} size={15} className="text-[var(--text-muted)] group-hover:text-[var(--accent-text)] transition-colors" />
+                        <span>{t.projects.detail.demo}</span>
+                      </span>
+                      <span class="font-mono-tech text-xs text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors">
+                        ↗
+                      </span>
+                    </a>
+                  )}
+                </dd>
+              </div>
+            )}
+          </dl>
+        </aside>
+      </div>
+
+      <!-- Retour éditorial en fin de lecture -->
+      <div
+        data-reveal
+        style="--reveal-delay: 100ms;"
+        class="pt-10 border-t border-white/[0.05]"
+      >
+        <a
+          href={localizePath(locale, 'projects')}
+          class="group inline-flex items-center gap-2 font-mono-tech text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+        >
+          <Icon
+            icon={ArrowLeftIcon}
+            size={14}
+            className="text-[var(--text-muted)] transition-transform duration-200 group-hover:-translate-x-0.5 group-hover:text-[var(--accent-text)]"
+          />
+          <span>{t.projects.backToProjects}</span>
+        </a>
+      </div>
+    </div>
+  </article>
+</MainLayout>
+
+<script>
+  function initProjectDetailReveal() {
+    const elements = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    if (!elements.length) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      elements.forEach((el) => {
+        el.dataset.reveal = 'visible';
+      });
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const target = entry.target as HTMLElement;
+            target.dataset.reveal = 'visible';
+            obs.unobserve(target);
+          }
+        }
+      },
+      {
+        threshold: 0.1,
+        rootMargin: '0px 0px -40px 0px',
+      }
+    );
+
+    elements.forEach((el) => {
+      if (el.dataset.reveal !== 'visible') {
+        observer.observe(el);
+      }
+    });
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        observer.disconnect();
+      },
+      { once: true }
+    );
+  }
+
+  initProjectDetailReveal();
+  document.addEventListener('astro:after-swap', initProjectDetailReveal);
+</script>

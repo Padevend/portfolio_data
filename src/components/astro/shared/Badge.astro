@@ -1,0 +1,25 @@
+---
+export interface Props {
+  variant?: 'default' | 'accent' | 'muted' | 'warm';
+  class?: string;
+}
+
+const { variant = 'default', class: className = '' } = Astro.props;
+
+const variantClasses = {
+  default:
+    'border-[var(--border)] bg-white/[0.03] text-[var(--text-secondary)]',
+  accent:
+    'border-[#7ec4e3]/25 bg-[#7ec4e3]/[0.08] text-[var(--accent-text)]',
+  warm:
+    'border-[#f2b76c]/25 bg-[#f2b76c]/[0.08] text-[var(--status-warning)]',
+  muted:
+    'border-[var(--border)]/70 bg-transparent text-[var(--text-muted)]',
+}[variant];
+---
+
+<span
+  class={`inline-flex items-center gap-1.5 rounded-[3px] border px-2.5 py-0.5 font-mono-tech text-[11px] leading-5 tracking-[0.03em] ${variantClasses} ${className}`}
+>
+  <slot />
+</span>

@@ -1,0 +1,18 @@
+organization: Institut National de la Statistique
+positionEn: Data Processing & Analysis Internship
+positionFr: Stage en Traitement et Analyse des Données
+location: Yaoundé, Cameroon
+startDate: July 2026
+endDate: August 2026
+descriptionEn: >-
+  Internship focused on statistical data processing, structured dataset preparation, and exploratory data analysis workflows.
+descriptionFr: >-
+  Stage axé sur le traitement statistique des données, la préparation de jeux de données structurés et l'analyse exploratoire.
+responsibilitiesEn: []
+responsibilitiesFr: []
+technologies:
+  - Python
+  - SQL
+  - Pandas
+featured: true
+displayOrder: 1

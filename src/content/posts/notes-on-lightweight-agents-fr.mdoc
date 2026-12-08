@@ -1,0 +1,48 @@
+---
+title: Pourquoi la structure d'orchestration compte davantage sous contraintes de calcul
+locale: fr
+translationKey: lightweight-agents
+excerpt: >-
+  Réflexions architecturales sur la conception d'agents logiciels et analytiques lorsque la taille du modèle, le budget de contexte et la latence sont limités.
+category: Research Notes
+tags:
+  - Agents
+  - Modèles légers
+  - Orchestration
+  - Systèmes
+publicationDate: 2026-10-12
+author: Pavel Mbah Ndam
+featured: true
+readingTime: 4
+seoTitle: Pourquoi la structure d'orchestration compte davantage sous contraintes de calcul
+seoDescription: >-
+  Notes d'ingénierie sur la décomposition des workflows agentiques, le ciblage du contexte et la vérification avec des modèles compacts.
+references:
+  - title: ReAct — Synergizing Reasoning and Acting in Language Models
+    url: https://arxiv.org/abs/2210.03629
+    note: Cadre fondateur articulant traces de raisonnement et appels d'outils.
+---
+
+## L'hypothèse du contexte illimité
+
+De nombreux prototypes d'agents actuels reposent sur de très grands modèles hébergés dans le cloud, dotés de vastes fenêtres de contexte. Dans ce cadre, l'orchestrateur peut se permettre d'injecter des arborescences entières et de longs journaux d'exécution à chaque itération.
+
+Dès que l'on se tourne vers des **environnements contraints** — matériel local, bande passante limitée ou modèles compacts — cette approche atteint vite ses limites.
+
+## Trois principes de conception sous contrainte
+
+### 1. Ciblage déterministe du contexte
+
+Plutôt que d'envoyer des fichiers complets sans tri, la couche d'orchestration doit d'abord effectuer un filtrage déterministe : localiser les symboles utiles, extraire des plages de lignes précises et ne transmettre que l'essentiel.
+
+### 2. Transitions d'état explicites
+
+Séparer *observation*, *planification*, *modification* et *vérification* réduit la charge cognitive demandée à chaque passe du modèle. Chaque étape dispose d'un schéma d'entrée restreint et d'une condition de sortie claire.
+
+### 3. La vérification comme boucle principale
+
+Les modèles légers tirent un bénéfice majeur d'un retour déterministe rapide — vérification de types, validation syntaxique et tests ciblés — plutôt que d'une simple auto-critique textuelle.
+
+## Questions ouvertes
+
+Dans la continuité de mes explorations autour de **Sentinel AI**, je continue d'étudier comment des interfaces d'outils minimalistes améliorent la fiabilité sans alourdir le coût d'inférence.

@@ -1,0 +1,49 @@
+---
+title: Data Discipline Before Modeling
+locale: en
+translationKey: data-discipline
+excerpt: >-
+  Why schema clarity, missing-value semantics, and leakage boundaries decide the usefulness of an analytical pipeline long before model selection.
+category: Data Engineering
+tags:
+  - Data Engineering
+  - SQL
+  - Pipelines
+  - Methodology
+publicationDate: 2026-09-18
+author: Pavel Mbah Ndam
+featured: false
+readingTime: 3
+seoTitle: Data Discipline Before Modeling
+seoDescription: >-
+  Notes on data validation, schema semantics, and baseline discipline in machine learning and data engineering workflows.
+references:
+  - title: Tidy Data — Hadley Wickham
+    url: https://vita.had.co.nz/papers/tidy-data.html
+    note: Classic conceptual framework for structuring tabular datasets cleanly.
+---
+
+## Modeling Is Downstream of Data Semantics
+
+When learning machine learning, it is tempting to focus immediately on model families and hyperparameter tuning. Yet across exploratory data work, the decisive failures rarely stem from choosing the wrong estimator—they stem from misunderstood columns, silent duplicates, or subtle temporal leakage.
+
+## Questions Every Ingestion Pipeline Should Answer
+
+Before fitting any baseline model, a disciplined pipeline checks:
+
+1. **Unit of observation**: What does a single row actually represent?
+2. **Missingness mechanism**: Does a null value mean *not measured*, *zero*, or *not applicable*?
+3. **Temporal boundary**: Were all candidate features genuinely observable at prediction time?
+
+```sql
+-- Example sanity check: verify duplicate keys and null rates before downstream modeling
+SELECT
+  COUNT(*) AS total_rows,
+  COUNT(DISTINCT record_id) AS unique_records,
+  COUNT(*) FILTER (WHERE observed_at IS NULL) AS missing_timestamps
+FROM raw_observations;
+```
+
+## Treating Baselines Seriously
+
+A simple, transparent statistical baseline built on verified data is far more informative than an opaque model trained on unexamined records. Documenting those checks early turns ad-hoc notebooks into reliable engineering artifacts.

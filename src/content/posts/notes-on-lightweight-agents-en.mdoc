@@ -1,0 +1,48 @@
+---
+title: Why Orchestration Structure Matters More Under Compute Constraints
+locale: en
+translationKey: lightweight-agents
+excerpt: >-
+  Architectural reflections on designing coding and analytical agents when parameter count, context budget, and latency are tightly bounded.
+category: Research Notes
+tags:
+  - Agents
+  - Lightweight Models
+  - Orchestration
+  - Systems
+publicationDate: 2026-10-12
+author: Pavel Mbah Ndam
+featured: true
+readingTime: 4
+seoTitle: Why Orchestration Structure Matters More Under Compute Constraints
+seoDescription: >-
+  Engineering notes on decomposing agentic workflows, scoping context, and verifying outputs when working with smaller language models.
+references:
+  - title: ReAct — Synergizing Reasoning and Acting in Language Models
+    url: https://arxiv.org/abs/2210.03629
+    note: Foundational framing for interleaving reasoning traces and tool actions.
+---
+
+## The Assumption of Infinite Context
+
+Many modern agent prototypes rely on frontier cloud models with massive context windows and generous token budgets. Under those assumptions, an orchestration loop can afford to attach entire directory trees, repeat long tool logs, and recover informally from ambiguous tool calls.
+
+When moving toward **resource-constrained environments**—such as local hardware, limited bandwidth, or smaller open-weight models—those assumptions break down quickly.
+
+## Three Design Principles for Constrained Agents
+
+### 1. Deterministic Context Scoping
+
+Instead of feeding broad repository dumps into every step, the orchestration layer should perform deterministic pre-filtering first: locating candidate files, extracting line ranges, and passing only the relevant slice to the model.
+
+### 2. Explicit State Transitions
+
+Separating *observation*, *planning*, *editing*, and *verification* into constrained steps reduces the reasoning burden placed on any single forward pass. Each stage has a narrow input schema and a clear exit condition.
+
+### 3. Verification as a First-Class Loop
+
+Smaller models benefit disproportionately from fast, deterministic feedback—type checks, syntax validation, and targeted tests—rather than relying purely on self-reflection inside the prompt.
+
+## Open Questions
+
+As part of my ongoing exploration with **Sentinel AI**, I am continuing to study how structured schemas and minimal tool interfaces can improve reliability without inflating inference cost.

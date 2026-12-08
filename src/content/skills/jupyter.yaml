@@ -1,0 +1,7 @@
+name: Jupyter
+category: Data Science
+descriptionEn: Interactive notebooks for hypothesis testing, exploratory data analysis, and reproducible documentation.
+descriptionFr: Cahiers interactifs pour le test d'hypothèses, l'analyse exploratoire et la documentation reproductible.
+learningStage: applied
+featured: false
+displayOrder: 9

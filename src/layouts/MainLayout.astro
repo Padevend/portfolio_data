@@ -1,0 +1,130 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Header, { type NavItemConfig } from '../components/astro/navigation/Header.astro';
+import Footer from '../components/astro/navigation/Footer.astro';
+import { getNavigationSettings, getSiteSettings } from '../utils/content';
+import {
+  localizePath,
+  switchLocaleInPath,
+  useTranslations,
+  type Locale,
+} from '../i18n/utils';
+
+export interface Props {
+  title: string;
+  description?: string;
+  locale: Locale;
+  alternateEnUrl?: string;
+  alternateFrUrl?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
+  modifiedTime?: string;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+const {
+  title,
+  description,
+  locale,
+  alternateEnUrl,
+  alternateFrUrl,
+  ogImage,
+  ogType,
+  publishedTime,
+  modifiedTime,
+  jsonLd,
+} = Astro.props;
+
+const t = useTranslations(locale);
+const [settings, navConfig] = await Promise.all([
+  getSiteSettings(),
+  getNavigationSettings(),
+]);
+
+const resolvedDescription =
+  description ||
+  (locale === 'fr' ? settings.seoDescriptionFr : settings.seoDescriptionEn) ||
+  t.site.defaultDescription;
+
+const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isHome = currentPath === `/${locale}` || currentPath === '/';
+const enHref = alternateEnUrl || switchLocaleInPath(currentPath, 'en');
+const frHref = alternateFrUrl || switchLocaleInPath(currentPath, 'fr');
+
+const routeSegmentMap = {
+  home: '',
+  projects: 'projects',
+  skills: 'skills',
+  blog: 'blog',
+  contact: 'contact',
+} as const;
+
+const navItems: NavItemConfig[] = navConfig.items
+  .filter((item) => item.visible !== false)
+  .map((item) => {
+    const href = localizePath(locale, routeSegmentMap[item.key]);
+    const active =
+      item.key === 'home'
+        ? currentPath === `/${locale}`
+        : currentPath === href || currentPath.startsWith(`${href}/`);
+    return {
+      key: item.key,
+      label: locale === 'fr' ? item.labelFr : item.labelEn,
+      href,
+      active,
+    };
+  });
+---
+
+<BaseLayout
+  title={title}
+  description={resolvedDescription}
+  locale={locale}
+  alternateEnUrl={enHref}
+  alternateFrUrl={frHref}
+  ogImage={ogImage}
+  ogType={ogType}
+  publishedTime={publishedTime}
+  modifiedTime={modifiedTime}
+  jsonLd={jsonLd}
+  skipToContentLabel={t.site.skipToContent}
+>
+  <Header
+    shortName={settings.shortName}
+    locale={locale}
+    navItems={navItems}
+    enHref={enHref}
+    frHref={frHref}
+    themeLabels={t.nav.theme}
+    languageLabel={t.nav.languageLabel}
+    menuOpenLabel={t.nav.menuOpen}
+    menuCloseLabel={t.nav.menuClose}
+  />
+
+  <main id="main-content" class={`flex-1 ${isHome ? '' : 'pt-[72px]'}`}>
+    <slot />
+  </main>
+
+  <Footer
+    shortName={settings.shortName}
+    fullName={settings.fullName}
+    brandSignature={settings.brandSignature}
+    location={locale === 'fr' ? settings.locationFr : settings.locationEn}
+    email={settings.email}
+    githubUrl={settings.githubUrl}
+    linkedinUrl={settings.linkedinUrl}
+    locale={locale}
+    navItems={navItems}
+    enHref={enHref}
+    frHref={frHref}
+    labels={{
+      navigation: t.footer.navigation,
+      connect: t.footer.connect,
+      language: t.footer.language,
+      rights: t.footer.rights,
+      contactLabel: t.nav.contact,
+      languageAria: t.nav.languageLabel,
+    }}
+  />
+</BaseLayout>

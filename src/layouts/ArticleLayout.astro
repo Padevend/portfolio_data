@@ -1,0 +1,231 @@
+---
+import MainLayout from './MainLayout.astro';
+import Badge from '../components/astro/shared/Badge.astro';
+import { Icon } from '../components/react/Icon';
+import {
+  ArrowLeftIcon,
+  CalendarIcon,
+  ClockIcon,
+  ExternalLinkIcon,
+} from '../components/icons';
+import {
+  formatDate,
+  localizePath,
+  useTranslations,
+  type Locale,
+} from '../i18n/utils';
+import type { PostEntry } from '../utils/content';
+import { buildArticleSchema } from '../utils/seo';
+
+export interface HeadingItem {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+export interface Props {
+  post: PostEntry;
+  locale: Locale;
+  headings: HeadingItem[];
+  relatedPosts: PostEntry[];
+  alternateEnUrl?: string;
+  alternateFrUrl?: string;
+  isFallbackTranslation?: boolean;
+}
+
+const {
+  post,
+  locale,
+  headings,
+  relatedPosts,
+  alternateEnUrl,
+  alternateFrUrl,
+  isFallbackTranslation = false,
+} = Astro.props;
+
+const t = useTranslations(locale);
+const d = post.data;
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+
+const siteBase = Astro.site ? Astro.site.toString().replace(/\/$/, '') : Astro.url.origin;
+const canonicalUrl = new URL(Astro.url.pathname, siteBase).toString();
+
+const jsonLd = buildArticleSchema({
+  title: d.title,
+  description: d.seoDescription || d.excerpt,
+  url: canonicalUrl,
+  author: d.author,
+  datePublished: d.publicationDate.toISOString(),
+  dateModified: d.updatedDate ? d.updatedDate.toISOString() : undefined,
+  inLanguage: d.locale,
+  image: d.coverImage ? new URL(d.coverImage, siteBase).toString() : undefined,
+});
+---
+
+<MainLayout
+  title={d.seoTitle || `${d.title} — ${t.site.titleSuffix}`}
+  description={d.seoDescription || d.excerpt}
+  locale={locale}
+  alternateEnUrl={alternateEnUrl}
+  alternateFrUrl={alternateFrUrl}
+  ogImage={d.coverImage}
+  ogType="article"
+  publishedTime={d.publicationDate.toISOString()}
+  modifiedTime={d.updatedDate ? d.updatedDate.toISOString() : undefined}
+  jsonLd={jsonLd}
+>
+  <article class="py-14 md:py-20">
+    <div class="container-editorial space-y-12">
+      <!-- Back link & fallback notice -->
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <a
+          href={localizePath(locale, 'blog')}
+          class="inline-flex items-center gap-2 font-mono-tech text-xs text-[var(--text-secondary)] hover:text-[var(--accent-text)] transition-colors"
+        >
+          <Icon icon={ArrowLeftIcon} size={15} />
+          <span>{t.blog.backToBlog}</span>
+        </a>
+
+        {isFallbackTranslation && (
+          <p class="font-mono-tech text-xs px-3 py-1.5 rounded-sm border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)]">
+            {t.blog.fallbackTranslationNotice}
+          </p>
+        )}
+      </div>
+
+      <!-- Article Header -->
+      <header class="container-reading !mx-0 max-w-3xl space-y-6 pb-10 border-b border-[var(--border)]">
+        <div class="flex flex-wrap items-center gap-3 font-mono-tech text-xs">
+          <Badge variant="accent">
+            {t.blog.categories[d.category] || d.category}
+          </Badge>
+          <span class="inline-flex items-center gap-1.5 text-[var(--text-muted)]">
+            <Icon icon={CalendarIcon} size={14} />
+            <span>{t.blog.publishedOn} {formatDate(d.publicationDate, locale)}</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-[var(--text-muted)]">
+            <Icon icon={ClockIcon} size={14} />
+            <span>{d.readingTime} {t.blog.readingTimeSuffix}</span>
+          </span>
+        </div>
+
+        <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-[var(--text-primary)] leading-tight">
+          {d.title}
+        </h1>
+
+        <p class="type-body text-[var(--text-secondary)]">
+          {d.excerpt}
+        </p>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-2 text-xs font-mono-tech text-[var(--text-muted)]">
+          <span>{t.blog.byAuthor} {d.author}</span>
+          {d.updatedDate && (
+            <span>{t.blog.updatedOn} {formatDate(d.updatedDate, locale)}</span>
+          )}
+        </div>
+      </header>
+
+      {d.coverImage && (
+        <figure class="max-w-4xl overflow-hidden rounded-sm border border-[var(--border)] bg-[var(--surface)]">
+          <img
+            src={d.coverImage}
+            alt={d.title}
+            class="w-full max-h-[460px] object-cover"
+          />
+        </figure>
+      )}
+
+      <!-- Reading Body + Table of Contents -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div class="lg:col-span-8">
+          <div class="container-reading !mx-0 editorial-prose">
+            <slot />
+          </div>
+
+          {d.tags.length > 0 && (
+            <div class="container-reading !mx-0 mt-10 pt-6 border-t border-[var(--border)] flex flex-wrap gap-2">
+              {d.tags.map((tag) => (
+                <Badge variant="muted">#{tag}</Badge>
+              ))}
+            </div>
+          )}
+
+          {d.references.length > 0 && (
+            <section class="container-reading !mx-0 mt-12 pt-8 border-t border-[var(--border)] space-y-4">
+              <h2 class="font-display text-xl font-medium text-[var(--text-primary)]">
+                {t.blog.referencesTitle}
+              </h2>
+              <ol class="space-y-3 list-decimal pl-5 text-sm text-[var(--text-secondary)]">
+                {d.references.map((ref) => (
+                  <li class="space-y-1">
+                    {ref.url ? (
+                      <a
+                        href={ref.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1.5 text-[var(--accent-text)] hover:underline font-medium"
+                      >
+                        <span>{ref.title}</span>
+                        <Icon icon={ExternalLinkIcon} size={13} />
+                      </a>
+                    ) : (
+                      <span class="font-medium text-[var(--text-primary)]">{ref.title}</span>
+                    )}
+                    {ref.note && (
+                      <p class="text-xs text-[var(--text-muted)]">{ref.note}</p>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+        </div>
+
+        {tocHeadings.length > 0 && (
+          <aside class="lg:col-span-4 lg:sticky lg:top-24">
+            <nav aria-label={t.blog.tocTitle} class="surface-card rounded-sm p-6 space-y-4">
+              <p class="type-eyebrow text-[var(--text-muted)]">{t.blog.tocTitle}</p>
+              <ul class="space-y-2.5 text-sm">
+                {tocHeadings.map((heading) => (
+                  <li class={heading.depth === 3 ? 'pl-4' : ''}>
+                    <a
+                      href={`#${heading.slug}`}
+                      class="block text-[var(--text-secondary)] hover:text-[var(--accent-text)] transition-colors leading-snug"
+                    >
+                      {heading.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </aside>
+        )}
+      </div>
+
+      <!-- Related Articles -->
+      {relatedPosts.length > 0 && (
+        <section class="pt-14 border-t border-[var(--border)] space-y-6">
+          <h2 class="font-display text-2xl font-medium text-[var(--text-primary)]">
+            {t.blog.relatedTitle}
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {relatedPosts.map((related) => (
+              <article class="surface-card surface-interactive rounded-sm p-6 space-y-3 group">
+                <p class="font-mono-tech text-[11px] text-[var(--accent-text)]">
+                  {t.blog.categories[related.data.category] || related.data.category} ·{' '}
+                  {formatDate(related.data.publicationDate, locale)}
+                </p>
+                <h3 class="type-card text-[var(--text-primary)] group-hover:text-[var(--accent-text)] transition-colors">
+                  <a href={localizePath(locale, `blog/${related.id}`)}>
+                    {related.data.title}
+                  </a>
+                </h3>
+                <p class="text-sm text-[var(--text-secondary)]">{related.data.excerpt}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  </article>
+</MainLayout>

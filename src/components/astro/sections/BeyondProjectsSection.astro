@@ -1,0 +1,160 @@
+---
+import SectionHeader from '../shared/SectionHeader.astro';
+
+export interface BeyondTopic {
+  title: string;
+  note: string;
+}
+
+export interface Props {
+  eyebrow: string;
+  heading: string;
+  intro: string;
+  topics: readonly BeyondTopic[];
+}
+
+const { eyebrow, heading, intro, topics } = Astro.props;
+const totalFormatted = String(topics.length).padStart(2, '0');
+---
+
+<section
+  id="research"
+  class="relative isolate py-28 md:py-36 lg:py-44 bg-[var(--bg-primary)] overflow-hidden"
+>
+  <!-- Halo ambiant diffus sans bordure ni rupture visuelle -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 -z-10 opacity-50"
+    style="background: radial-gradient(ellipse 60% 48% at 50% 50%, rgba(126, 196, 227, 0.024) 0%, rgba(255, 255, 255, 0.015) 45%, rgba(0, 0, 0, 0) 76%);"
+  ></div>
+
+  <div class="container-editorial">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+      <!-- Colonne éditoriale gauche épinglée au défilement (Split-Screen Sticky) -->
+      <div class="lg:col-span-5 lg:sticky lg:top-32 space-y-8">
+        <SectionHeader eyebrow={eyebrow} heading={heading} subtitle={intro} />
+
+        {
+          topics.length > 0 && (
+            <div
+              data-reveal
+              style="--reveal-delay: 220ms;"
+              class="inline-flex items-center gap-3 font-mono-tech text-[11px] tracking-[0.14em] uppercase text-[var(--text-muted)]"
+            >
+              <span
+                class="h-1.5 w-1.5 rounded-full bg-[var(--accent-text)]/75"
+                aria-hidden="true"
+              />
+              <span>01 — {totalFormatted}</span>
+            </div>
+          )
+        }
+      </div>
+
+      <!-- Flux des axes de recherche sans filets ni bordures -->
+      <div id="research-topics-list" class="lg:col-span-7 space-y-2 sm:space-y-3">
+        {
+          topics.map((topic, index) => {
+            const indexLabel = String(index + 1).padStart(2, '0');
+
+            return (
+              <article
+                data-reveal
+                data-topic-item
+                style={`--reveal-delay: ${130 + index * 95}ms;`}
+                class="group relative -mx-4 sm:-mx-6 px-4 sm:px-6 py-6 sm:py-7 rounded-xl transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white/[0.025]"
+              >
+                <!-- Reflet radial discret au survol -->
+                <div
+                  aria-hidden="true"
+                  class="pointer-events-none absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                  style="background: radial-gradient(420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(126, 196, 227, 0.055), transparent 72%);"
+                ></div>
+
+                <div class="relative flex flex-col sm:flex-row sm:items-baseline gap-2.5 sm:gap-7">
+                  <span class="font-mono-tech text-xs tracking-[0.16em] text-[var(--accent-text)] shrink-0">
+                    {indexLabel}
+                  </span>
+
+                  <div class="space-y-2.5">
+                    <h3 class="font-display text-[19px] sm:text-[22px] font-medium leading-[1.25] tracking-[-0.02em] text-[var(--text-primary)] group-hover:text-white transition-colors">
+                      {topic.title}
+                    </h3>
+
+                    <p class="font-sans-body text-[15px] sm:text-[15.5px] leading-[1.7] tracking-[-0.01em] text-[var(--text-secondary)] max-w-[58ch]">
+                      {topic.note}
+                    </p>
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  function initResearchInteractions() {
+    const list = document.getElementById('research-topics-list');
+    if (list) {
+      const items = list.querySelectorAll<HTMLElement>('[data-topic-item]');
+      items.forEach((item) => {
+        item.addEventListener(
+          'pointermove',
+          (e) => {
+            const rect = item.getBoundingClientRect();
+            item.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+            item.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+          },
+          { passive: true }
+        );
+      });
+    }
+
+    const revealElements = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    if (!revealElements.length) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      revealElements.forEach((el) => {
+        el.dataset.reveal = 'visible';
+      });
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const target = entry.target as HTMLElement;
+            target.dataset.reveal = 'visible';
+            obs.unobserve(target);
+          }
+        }
+      },
+      {
+        threshold: 0.12,
+        rootMargin: '0px 0px -48px 0px',
+      }
+    );
+
+    revealElements.forEach((el) => {
+      if (el.dataset.reveal !== 'visible') {
+        observer.observe(el);
+      }
+    });
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        observer.disconnect();
+      },
+      { once: true }
+    );
+  }
+
+  initResearchInteractions();
+  document.addEventListener('astro:after-swap', initResearchInteractions);
+</script>

@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content';
+import ArticlePage from '../../../components/astro/pages/ArticlePage.astro';
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  const all = await getCollection('posts');
+  const enKeys = new Set(
+    all.filter((p) => p.data.locale === 'en' && p.data.translationKey).map((p) => p.data.translationKey)
+  );
+
+  return all
+    .filter(
+      (p) =>
+        p.data.locale === 'en' ||
+        !p.data.translationKey ||
+        !enKeys.has(p.data.translationKey)
+    )
+    .map((post) => ({
+      params: { slug: post.id },
+      props: { post },
+    }));
+}
+
+const { post } = Astro.props;
+---
+
+<ArticlePage post={post} locale="en" />

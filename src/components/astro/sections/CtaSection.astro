@@ -1,0 +1,250 @@
+---
+import { Icon } from '../../react/Icon';
+import { ArrowRightIcon, DownloadIcon, MailIcon } from '../../icons';
+import { localizePath, type Locale } from '../../../i18n/utils';
+
+export interface Props {
+  locale: Locale;
+  heading: string;
+  body: string;
+  connectLabel: string;
+  resumeLabel: string;
+  resumeUnavailableLabel: string;
+  resumeUrl?: string;
+  showResumeButton?: boolean;
+  eyebrow?: string;
+  statusLabel?: string;
+  metaNote?: string;
+  backgroundImageUrl?: string;
+}
+
+const {
+  locale,
+  heading,
+  body,
+  connectLabel,
+  resumeLabel,
+  resumeUnavailableLabel,
+  resumeUrl,
+  showResumeButton = true,
+  eyebrow = locale === 'fr' ? 'Collaboration & Contact' : 'Collaboration & Contact',
+  statusLabel =
+    locale === 'fr'
+      ? 'Disponible pour projets & recherche'
+      : 'Open to engineering & research inquiries',
+  metaNote =
+    locale === 'fr'
+      ? 'Réponse directe sous 24–48h · Yaoundé & Remote'
+      : 'Direct response within 24–48h · Yaoundé & Remote',
+} = Astro.props;
+
+type HeadingSegment = { text: string; italic: boolean };
+
+function parseEditorialHeading(raw: string): HeadingSegment[] {
+  if (raw.includes('*')) {
+    return raw
+      .split(/(\*[^*]+\*)/g)
+      .filter(Boolean)
+      .map((part) =>
+        part.startsWith('*') && part.endsWith('*')
+          ? { text: part.slice(1, -1), italic: true }
+          : { text: part, italic: false }
+      );
+  }
+
+  const words = raw.trim().split(/\s+/);
+  if (words.length <= 3) {
+    return [{ text: raw, italic: false }];
+  }
+
+  const splitIndex = Math.max(1, words.length - 2);
+  return [
+    { text: `${words.slice(0, splitIndex).join(' ')} `, italic: false },
+    { text: words.slice(splitIndex).join(' '), italic: true },
+  ];
+}
+
+const headingSegments = parseEditorialHeading(heading);
+---
+
+<section
+  id="cta-editorial"
+  class="group relative isolate w-full overflow-hidden bg-[var(--bg-primary)] py-32 sm:py-44 lg:py-52"
+>
+  <!-- Arrière-plan pleine largeur avec image douce, grille fine et fondu sans démarcation -->
+  <div class="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+
+    <div class="absolute inset-0 research-grid-bg opacity-25"></div>
+
+    <!-- Halo interactif subtil suivant le curseur -->
+    <div
+      class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700"
+      style="background: radial-gradient(640px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(126, 196, 227, 0.065), transparent 72%);"
+    ></div>
+
+    <!-- Masque radial et vertical fusionnant naturellement avec la page et le footer -->
+    <div
+      class="absolute inset-0"
+      style="background: radial-gradient(ellipse 68% 54% at 50% 50%, color-mix(in srgb, var(--bg-primary) 34%, transparent) 0%, color-mix(in srgb, var(--bg-primary) 78%, transparent) 66%, var(--bg-primary) 100%), linear-gradient(to bottom, var(--bg-primary) 0%, transparent 24%, transparent 76%, var(--bg-primary) 100%);"
+    ></div>
+  </div>
+
+  <!-- Contenu éditorial pleine couverture centré -->
+  <div class="container-editorial">
+    <div class="mx-auto max-w-[840px] flex flex-col items-center text-center">
+      <!-- Pillule de statut supérieure -->
+      <div
+        data-reveal
+        style="--reveal-delay: 0ms;"
+        class="inline-flex flex-wrap items-center justify-center gap-2.5 rounded-full border border-[var(--border)] bg-[var(--surface)]/65 px-3.5 py-1.5 backdrop-blur-md mb-8"
+      >
+        <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+          <span
+            class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--status-success)] opacity-60"
+          ></span>
+          <span
+            class="relative inline-flex h-2 w-2 rounded-full bg-[var(--status-success)]"
+          ></span>
+        </span>
+        <span class="font-mono-tech text-[11px] tracking-wide text-[var(--text-secondary)]">
+          {statusLabel}
+        </span>
+        <span class="text-[var(--border-strong)]" aria-hidden="true">·</span>
+        <span class="font-mono-tech text-[11px] text-[var(--accent-text)]">
+          {eyebrow}
+        </span>
+      </div>
+
+      <!-- Titre monumental éditorial -->
+      <h2
+        data-reveal
+        style="--reveal-delay: 90ms;"
+        class="font-display text-[clamp(2.25rem,4.4vw+1rem,4.5rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-[var(--text-primary)] text-balance"
+      >
+        {
+          headingSegments.map((segment) =>
+            segment.italic ? (
+              <em class="font-serif-editorial font-medium text-[var(--text-primary)]/95">
+                {segment.text}
+              </em>
+            ) : (
+              <span>{segment.text}</span>
+            )
+          )
+        }
+      </h2>
+
+      <!-- Sous-titre descriptif -->
+      <p
+        data-reveal
+        style="--reveal-delay: 180ms;"
+        class="mt-7 max-w-[600px] type-body text-[var(--text-secondary)] text-pretty"
+      >
+        {body}
+      </p>
+
+      <!-- Double appel à l'action -->
+      <div
+        data-reveal
+        style="--reveal-delay: 260ms;"
+        class="mt-10 flex flex-wrap items-center justify-center gap-3.5"
+      >
+        <a href={localizePath(locale, 'contact')} class="btn-primary">
+          <Icon icon={MailIcon} size={16} />
+          <span>{connectLabel}</span>
+          <Icon icon={ArrowRightIcon} size={15} />
+        </a>
+
+        {
+          showResumeButton &&
+            (resumeUrl ? (
+              <a
+                href={resumeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-secondary"
+              >
+                <Icon icon={DownloadIcon} size={16} />
+                <span>{resumeLabel}</span>
+              </a>
+            ) : (
+              <a href={localizePath(locale, 'contact')} class="btn-secondary">
+                <Icon icon={DownloadIcon} size={16} />
+                <span>{resumeUnavailableLabel}</span>
+              </a>
+            ))
+        }
+      </div>
+
+      <!-- Repère de disponibilité discret -->
+      <p
+        data-reveal
+        style="--reveal-delay: 330ms;"
+        class="mt-12 font-mono-tech text-[11px] tracking-[0.06em] text-[var(--text-muted)]/75"
+      >
+        {metaNote}
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  function initCtaInteractions() {
+    const section = document.getElementById('cta-editorial');
+    if (section) {
+      section.addEventListener(
+        'pointermove',
+        (e) => {
+          const rect = section.getBoundingClientRect();
+          section.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+          section.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+        },
+        { passive: true }
+      );
+    }
+
+    const revealElements = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    if (!revealElements.length) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      revealElements.forEach((el) => {
+        el.dataset.reveal = 'visible';
+      });
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const target = entry.target as HTMLElement;
+            target.dataset.reveal = 'visible';
+            obs.unobserve(target);
+          }
+        }
+      },
+      {
+        threshold: 0.12,
+        rootMargin: '0px 0px -48px 0px',
+      }
+    );
+
+    revealElements.forEach((el) => {
+      if (el.dataset.reveal !== 'visible') {
+        observer.observe(el);
+      }
+    });
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        observer.disconnect();
+      },
+      { once: true }
+    );
+  }
+
+  initCtaInteractions();
+  document.addEventListener('astro:after-swap', initCtaInteractions);
+</script>

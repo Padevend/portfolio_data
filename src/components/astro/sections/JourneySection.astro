@@ -1,0 +1,471 @@
+---
+import SectionHeader from '../shared/SectionHeader.astro';
+import Badge from '../shared/Badge.astro';
+import type { EducationEntry, ExperienceEntry } from '../../../utils/content';
+import type { Locale } from '../../../i18n/utils';
+
+export interface Props {
+  eyebrow: string;
+  heading: string;
+  subtitle?: string;
+  locale: Locale;
+  educationLabel: string;
+  experienceLabel: string;
+  education: EducationEntry[];
+  experiences: ExperienceEntry[];
+}
+
+const {
+  eyebrow,
+  heading,
+  subtitle,
+  locale,
+  educationLabel,
+  experienceLabel,
+  education,
+  experiences,
+} = Astro.props;
+
+type TimelineItem = {
+  kind: 'education' | 'experience';
+  title: string;
+  organization: string;
+  location?: string;
+  startDate: string;
+  endDate: string;
+  period: string;
+  isOngoing: boolean;
+  sortKey: number;
+  description?: string;
+  bullets: string[];
+  technologies: string[];
+};
+
+function parseSortTimestamp(dateStr?: string, isEnd = false): number {
+  if (!dateStr) return isEnd ? Number.MAX_SAFE_INTEGER : 0;
+  const normalized = dateStr.trim().toLowerCase();
+  if (
+    normalized.includes('present') ||
+    normalized.includes('présent') ||
+    normalized.includes('cours') ||
+    normalized.includes('current') ||
+    normalized.includes('maintenant')
+  ) {
+    return Number.MAX_SAFE_INTEGER;
+  }
+  const yearMatch = normalized.match(/(19|20)\d{2}/);
+  const monthMatch = normalized.match(/(?:^|[-/.\s])(0?[1-9]|1[0-2])(?:$|[-/.\s])/);
+  const year = yearMatch ? Number(yearMatch[0]) : 0;
+  const month = monthMatch ? Number(monthMatch[1]) : isEnd ? 12 : 1;
+  return year * 100 + month;
+}
+
+function checkIsOngoing(startDate?: string, endDate?: string): boolean {
+  if (!startDate && !endDate) return false;
+  if (!endDate || !endDate.trim()) return true;
+  const normalized = endDate.trim().toLowerCase();
+  return (
+    normalized.includes('present') ||
+    normalized.includes('présent') ||
+    normalized.includes('cours') ||
+    normalized.includes('current') ||
+    normalized.includes('maintenant')
+  );
+}
+
+const rawTimeline: TimelineItem[] = [
+  ...experiences.map((exp) => {
+    const start = exp.data.startDate ?? '';
+    const end = exp.data.endDate ?? '';
+    const ongoing = checkIsOngoing(start, end);
+    const endLabel = end || (ongoing ? (locale === 'fr' ? 'Présent' : 'Present') : '');
+    return {
+      kind: 'experience' as const,
+      title: locale === 'fr' ? exp.data.positionFr : exp.data.positionEn,
+      organization: exp.data.organization,
+      location: exp.data.location,
+      startDate: start,
+      endDate: endLabel,
+      period: [start, endLabel].filter(Boolean).join(' — '),
+      isOngoing: ongoing,
+      sortKey: Math.max(parseSortTimestamp(end, true), parseSortTimestamp(start, false)),
+      description: locale === 'fr' ? exp.data.descriptionFr : exp.data.descriptionEn,
+      bullets: locale === 'fr' ? exp.data.responsibilitiesFr : exp.data.responsibilitiesEn,
+      technologies: exp.data.technologies ?? [],
+    };
+  }),
+  ...education.map((edu) => {
+    const start = edu.data.startDate ?? '';
+    const end = edu.data.endDate ?? '';
+    const ongoing = checkIsOngoing(start, end);
+    const endLabel = end || (ongoing ? (locale === 'fr' ? 'Présent' : 'Present') : '');
+    return {
+      kind: 'education' as const,
+      title: locale === 'fr' ? edu.data.degreeFr : edu.data.degreeEn,
+      organization: edu.data.institution,
+      location: edu.data.location,
+      startDate: start,
+      endDate: endLabel,
+      period: [start, endLabel].filter(Boolean).join(' — '),
+      isOngoing: ongoing,
+      sortKey: Math.max(parseSortTimestamp(end, true), parseSortTimestamp(start, false)),
+      description: locale === 'fr' ? edu.data.descriptionFr : edu.data.descriptionEn,
+      bullets: locale === 'fr' ? edu.data.highlightsFr : edu.data.highlightsEn,
+      technologies: [],
+    };
+  }),
+];
+
+const timeline = rawTimeline.sort((a, b) => b.sortKey - a.sortKey);
+
+const allLabel = locale === 'fr' ? 'Tout' : 'All';
+const expCount = timeline.filter((t) => t.kind === 'experience').length;
+const eduCount = timeline.filter((t) => t.kind === 'education').length;
+const hasBothTracks = expCount > 0 && eduCount > 0;
+---
+
+<section
+  id="journey"
+  class="relative isolate py-28 md:py-36 lg:py-44 bg-[var(--bg-primary)] overflow-hidden"
+>
+  <!-- Halo ambiant diffus sans bordure ni rupture de section -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 -z-10 opacity-55"
+    style="background: radial-gradient(ellipse 64% 52% at 38% 50%, rgba(126, 196, 227, 0.025) 0%, rgba(255, 255, 255, 0.015) 45%, rgba(0, 0, 0, 0) 76%);"
+  ></div>
+
+  <div class="container-editorial space-y-16 md:space-y-24">
+    <!-- En-tête éditorial & sélecteur de piste minimaliste -->
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+      <SectionHeader
+        eyebrow={eyebrow}
+        heading={heading}
+        subtitle={subtitle}
+        class="max-w-3xl"
+      />
+
+      {
+        hasBothTracks && (
+          <div
+            data-reveal
+            style="--reveal-delay: 160ms;"
+            role="tablist"
+            aria-label={heading}
+            class="inline-flex flex-wrap items-center gap-1 rounded-full border border-[var(--border)] bg-white/[0.02] p-1 self-start lg:self-end"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected="true"
+              data-journey-filter="all"
+              class="journey-filter-btn inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono-tech text-[11px] tracking-wide transition-all duration-200 cursor-pointer bg-[var(--text-primary)] text-[var(--bg-primary)] font-medium"
+            >
+              <span>{allLabel}</span>
+              <span class="opacity-65">{String(timeline.length).padStart(2, '0')}</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-journey-filter="experience"
+              class="journey-filter-btn inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono-tech text-[11px] tracking-wide transition-all duration-200 cursor-pointer text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            >
+              <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent-text)]" aria-hidden="true" />
+              <span>{experienceLabel}</span>
+              <span class="opacity-55">{String(expCount).padStart(2, '0')}</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-journey-filter="education"
+              class="journey-filter-btn inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono-tech text-[11px] tracking-wide transition-all duration-200 cursor-pointer text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            >
+              <span class="h-1.5 w-1.5 rounded-full bg-[var(--status-warning)]" aria-hidden="true" />
+              <span>{educationLabel}</span>
+              <span class="opacity-55">{String(eduCount).padStart(2, '0')}</span>
+            </button>
+          </div>
+        )
+      }
+    </div>
+
+    <!-- Roadmap architecturale pleine largeur -->
+    <div id="journey-roadmap" class="relative">
+      <!-- Axe vertical continu (Mobile à gauche / Desktop au tiers architectural 33.33%) -->
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute top-3 bottom-3 left-[7px] lg:left-[33.3333%] w-[1px] bg-gradient-to-b from-transparent via-[var(--border-strong)] to-transparent"
+      >
+        <div
+          id="journey-spine-progress"
+          class="w-full h-0 bg-gradient-to-b from-[var(--accent-text)]/40 via-[var(--accent-text)] to-white/80 transition-[height] duration-150 ease-out"
+        ></div>
+      </div>
+
+      <div class="space-y-6 sm:space-y-8 lg:space-y-10">
+        {
+          timeline.map((item, index) => {
+            const stepNumber = String(index + 1).padStart(2, '0');
+            const isExperience = item.kind === 'experience';
+            const useTwoColBullets = item.bullets.length >= 3;
+
+            return (
+              <article
+                data-reveal
+                data-journey-item
+                data-kind={item.kind}
+                style={`--reveal-delay: ${120 + index * 90}ms;`}
+                class="group relative pl-8 sm:pl-10 lg:pl-0"
+              >
+                <!-- Nœud de jalon sur l'axe -->
+                <div
+                  aria-hidden="true"
+                  class="pointer-events-none absolute left-0 lg:left-[33.3333%] top-7 lg:top-8 -translate-x-0 lg:-translate-x-1/2 z-10 flex items-center justify-center"
+                >
+                  <span
+                    class={`relative flex h-[15px] w-[15px] items-center justify-center rounded-full border bg-[var(--bg-primary)] transition-all duration-300 ${
+                      item.isOngoing
+                        ? 'border-[var(--accent-text)] shadow-[0_0_14px_rgba(126,196,227,0.35)]'
+                        : 'border-[var(--border-strong)] group-hover:border-[var(--text-primary)]'
+                    }`}
+                  >
+                    {item.isOngoing && (
+                      <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent-text)] opacity-45" />
+                    )}
+                    <span
+                      class={`h-1.5 w-1.5 rounded-full transition-colors duration-300 ${
+                        isExperience
+                          ? 'bg-[var(--accent-text)]'
+                          : 'bg-[var(--status-warning)]'
+                      }`}
+                    />
+                  </span>
+                </div>
+
+                <!-- Grille asymétrique exploitant les 1400px sur desktop -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-0 items-start">
+                  <!-- Colonne Gauche (4/12) : Ancrage temporel & institutionnel -->
+                  <div class="lg:col-span-4 lg:pr-12 pt-5 lg:pt-6 lg:text-right flex flex-col lg:items-end space-y-2.5">
+                    <div class="flex flex-wrap lg:justify-end items-center gap-2.5">
+                      <span class="font-mono-tech text-[11px] tracking-[0.14em] text-[var(--text-muted)]/60">
+                        {stepNumber}
+                      </span>
+
+                      <Badge variant={isExperience ? 'accent' : 'warm'}>
+                        {isExperience ? experienceLabel : educationLabel}
+                      </Badge>
+                    </div>
+
+                    {item.period && (
+                      <p class="font-mono-tech text-xs sm:text-[13px] tracking-wide text-[var(--text-primary)]/90">
+                        {item.period}
+                      </p>
+                    )}
+
+                    <div class="space-y-0.5 pt-0.5">
+                      <p class="font-display text-[15px] sm:text-base font-medium text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">
+                        {item.organization}
+                      </p>
+                      {item.location && (
+                        <p class="font-mono-tech text-[11px] text-[var(--text-muted)]">
+                          {item.location}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <!-- Colonne Droite (8/12) : Contenu du jalon & livrables -->
+                  <div class="lg:col-span-8 lg:pl-12">
+                    <div
+                      data-roadmap-card
+                      class="relative rounded-xl border border-transparent bg-white/[0.015] p-5 sm:p-7 lg:p-8 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[var(--border)] hover:bg-white/[0.03]"
+                    >
+                      <!-- Connecteur horizontal subtil depuis l'axe sur desktop -->
+                      <span
+                        aria-hidden="true"
+                        class="hidden lg:block pointer-events-none absolute -left-12 top-[34px] h-[1px] w-12 bg-gradient-to-r from-[var(--border-strong)] to-transparent group-hover:from-[var(--accent-text)]/60 transition-colors duration-300"
+                      ></span>
+
+                      <!-- Reflet radial au survol -->
+                      <div
+                        aria-hidden="true"
+                        class="pointer-events-none absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                        style="background: radial-gradient(440px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(126, 196, 227, 0.055), transparent 72%);"
+                      ></div>
+
+                      <div class="relative space-y-4">
+                        <h3 class="font-display text-[20px] sm:text-[23px] lg:text-[25px] font-medium leading-[1.22] tracking-[-0.025em] text-[var(--text-primary)] group-hover:text-white transition-colors">
+                          {item.title}
+                        </h3>
+
+                        {item.description && (
+                          <p class="font-sans-body text-[14.5px] sm:text-[15.5px] leading-[1.68] tracking-[-0.01em] text-[var(--text-secondary)] max-w-[65ch]">
+                            {item.description}
+                          </p>
+                        )}
+
+                        {item.bullets.length > 0 && (
+                          <ul
+                            class={`pt-1 grid grid-cols-1 gap-y-2.5 gap-x-8 text-[14px] leading-[1.6] text-[var(--text-secondary)] ${
+                              useTwoColBullets ? 'md:grid-cols-2' : ''
+                            }`}
+                          >
+                            {item.bullets.map((bullet) => (
+                              <li class="flex items-start gap-2.5">
+                                <span
+                                  aria-hidden="true"
+                                  class={`mt-[9px] h-1 w-1 rounded-full shrink-0 ${
+                                    isExperience
+                                      ? 'bg-[var(--accent-text)]/80'
+                                      : 'bg-[var(--status-warning)]/80'
+                                  }`}
+                                />
+                                <span>{bullet}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+
+                        {item.technologies.length > 0 && (
+                          <div class="flex flex-wrap gap-1.5 sm:gap-2 pt-3">
+                            {item.technologies.map((tech) => (
+                              <span class="inline-flex items-center rounded-[2px] border border-[var(--border)] bg-white/[0.02] px-2.5 py-1 font-mono-tech text-[11px] leading-none tracking-[0.02em] text-[var(--text-muted)] group-hover:border-[var(--border-strong)] group-hover:text-[var(--text-secondary)] transition-colors duration-200">
+                                {tech}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  function initJourneyRoadmap() {
+    const roadmap = document.getElementById('journey-roadmap');
+    const progressBar = document.getElementById('journey-spine-progress');
+    const filterButtons = document.querySelectorAll<HTMLButtonElement>('[data-journey-filter]');
+    const items = document.querySelectorAll<HTMLElement>('[data-journey-item]');
+
+    // Reflet radial suivant le pointeur sur chaque jalon
+    if (roadmap) {
+      const cards = roadmap.querySelectorAll<HTMLElement>('[data-roadmap-card]');
+      cards.forEach((card) => {
+        card.addEventListener(
+          'pointermove',
+          (e) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+            card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+          },
+          { passive: true }
+        );
+      });
+    }
+
+    // Progression lumineuse de l'axe central au défilement
+    const updateSpineProgress = () => {
+      if (!roadmap || !progressBar) return;
+      const rect = roadmap.getBoundingClientRect();
+      const viewportAnchor = window.innerHeight * 0.62;
+      const scrolled = viewportAnchor - rect.top;
+      const ratio = Math.max(0, Math.min(1, scrolled / Math.max(rect.height, 1)));
+      progressBar.style.height = `${(ratio * 100).toFixed(1)}%`;
+    };
+
+    updateSpineProgress();
+    window.addEventListener('scroll', updateSpineProgress, { passive: true });
+    window.addEventListener('resize', updateSpineProgress, { passive: true });
+
+    // Filtrage interactif par piste (Tout / Expérience / Formation)
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.journeyFilter || 'all';
+
+        filterButtons.forEach((b) => {
+          const isActive = b === btn;
+          b.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          if (isActive) {
+            b.classList.add('bg-[var(--text-primary)]', 'text-[var(--bg-primary)]', 'font-medium');
+            b.classList.remove('text-[var(--text-muted)]', 'hover:text-[var(--text-primary)]');
+          } else {
+            b.classList.remove('bg-[var(--text-primary)]', 'text-[var(--bg-primary)]', 'font-medium');
+            b.classList.add('text-[var(--text-muted)]', 'hover:text-[var(--text-primary)]');
+          }
+        });
+
+        let visibleIdx = 0;
+        items.forEach((item) => {
+          const matches = selected === 'all' || item.dataset.kind === selected;
+          if (matches) {
+            item.classList.remove('hidden');
+            item.style.setProperty('--reveal-delay', `${visibleIdx * 70}ms`);
+            item.dataset.reveal = 'visible';
+            visibleIdx++;
+          } else {
+            item.classList.add('hidden');
+          }
+        });
+
+        requestAnimationFrame(updateSpineProgress);
+      });
+    });
+
+    // Révélation fluide à l'entrée dans le viewport
+    const revealElements = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      revealElements.forEach((el) => {
+        el.dataset.reveal = 'visible';
+      });
+    } else {
+      const observer = new IntersectionObserver(
+        (entries, obs) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              const target = entry.target as HTMLElement;
+              target.dataset.reveal = 'visible';
+              obs.unobserve(target);
+            }
+          }
+        },
+        {
+          threshold: 0.12,
+          rootMargin: '0px 0px -48px 0px',
+        }
+      );
+
+      revealElements.forEach((el) => {
+        if (el.dataset.reveal !== 'visible') {
+          observer.observe(el);
+        }
+      });
+
+      document.addEventListener(
+        'astro:before-swap',
+        () => {
+          observer.disconnect();
+          window.removeEventListener('scroll', updateSpineProgress);
+          window.removeEventListener('resize', updateSpineProgress);
+        },
+        { once: true }
+      );
+    }
+  }
+
+  initJourneyRoadmap();
+  document.addEventListener('astro:after-swap', initJourneyRoadmap);
+</script>

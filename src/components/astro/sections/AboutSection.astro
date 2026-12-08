@@ -1,0 +1,141 @@
+---
+import SectionHeader from '../shared/SectionHeader.astro';
+
+export interface Props {
+  eyebrow: string;
+  heading: string;
+  body: string;
+  metadata: {
+    educationLabel: string;
+    educationValue: string;
+    locationLabel: string;
+    locationValue: string;
+    focusLabel: string;
+    focusValue: string;
+    interestsLabel: string;
+    interestsValue: string;
+  };
+}
+
+const { eyebrow, heading, body, metadata } = Astro.props;
+
+const paragraphs = body
+  .split(/\n\s*\n/)
+  .map((p) => p.trim())
+  .filter(Boolean);
+
+const metaItems = [
+  { label: metadata.educationLabel, value: metadata.educationValue },
+  { label: metadata.locationLabel, value: metadata.locationValue },
+  { label: metadata.focusLabel, value: metadata.focusValue },
+  { label: metadata.interestsLabel, value: metadata.interestsValue },
+];
+---
+
+<section
+  id="about"
+  class="relative isolate py-36 md:py-44 lg:py-[200px] bg-[var(--bg-primary)] overflow-hidden"
+>
+  <!-- Halo ambiant diffus sans aucun contour ni ligne de séparation -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 -z-10 opacity-60"
+    style="background: radial-gradient(ellipse 58% 46% at 50% 42%, rgba(255, 255, 255, 0.025) 0%, rgba(0, 0, 0, 0) 75%);"
+  ></div>
+
+  <div class="container-editorial">
+    <!-- Structure Manifeste éditorial (max-width: 860px) sans délimitation visible -->
+    <div class="mx-auto max-w-[860px] space-y-14 md:space-y-16">
+      <SectionHeader eyebrow={eyebrow} heading={heading} />
+
+      <!-- Flux narratif à révélation progressive -->
+      <div class="space-y-7 md:space-y-8">
+        {
+          paragraphs.map((paragraph, index) => (
+            <p
+              data-reveal
+              style={`--reveal-delay: ${160 + index * 110}ms;`}
+              class={
+                index === 0
+                  ? 'font-sans-body text-[20px] sm:text-[23px] lg:text-[25px] font-normal leading-[1.52] tracking-[-0.022em] text-[var(--text-primary)] text-pretty'
+                  : 'font-sans-body text-[16px] sm:text-[18px] leading-[1.72] tracking-[-0.01em] text-[var(--text-secondary)] max-w-[720px] text-pretty'
+              }
+            >
+              {paragraph}
+            </p>
+          ))
+        }
+      </div>
+
+      <!-- Repères biographiques flottants dans l'espace négatif (aucune bordure) -->
+      <dl
+        class="pt-6 md:pt-10 grid grid-cols-1 sm:grid-cols-2 gap-x-14 gap-y-10"
+      >
+        {
+          metaItems.map((item, index) => (
+            <div
+              data-reveal
+              style={`--reveal-delay: ${260 + index * 90}ms;`}
+              class="space-y-2"
+            >
+              <dt class="font-mono-tech text-[11px] tracking-[0.1em] uppercase text-[var(--text-muted)]">
+                {item.label}
+              </dt>
+              <dd class="font-sans-body text-[15px] sm:text-[16px] leading-[1.55] tracking-[-0.01em] text-[var(--text-primary)]/90">
+                {item.value}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>
+
+<script>
+  function initSectionReveal() {
+    const elements = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    if (!elements.length) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      elements.forEach((el) => {
+        el.dataset.reveal = 'visible';
+      });
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const target = entry.target as HTMLElement;
+            target.dataset.reveal = 'visible';
+            obs.unobserve(target);
+          }
+        }
+      },
+      {
+        threshold: 0.12,
+        rootMargin: '0px 0px -48px 0px',
+      }
+    );
+
+    elements.forEach((el) => {
+      if (el.dataset.reveal !== 'visible') {
+        observer.observe(el);
+      }
+    });
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        observer.disconnect();
+      },
+      { once: true }
+    );
+  }
+
+  initSectionReveal();
+  document.addEventListener('astro:after-swap', initSectionReveal);
+</script>

@@ -1,0 +1,153 @@
+en:
+  heroEyebrow: ARTIFICIAL INTELLIGENCE · DATA ENGINEERING · RESEARCH
+  heroHeading: Exploring the frontiers of intelligence.
+  heroDescription: |-
+    I am Pavel, an engineering student passionate about Artificial Intelligence, Data Science and emerging technologies.
+
+    I explore how data, algorithms and intelligent systems can help solve complex problems and shape the technologies of tomorrow.
+  heroLocationMeta: Based in Cameroon · Thinking globally.
+  aboutEyebrow: 01 / ABOUT ME
+  aboutHeading: Driven by curiosity. Guided by intelligence.
+  aboutBody: |-
+    I am an engineering student fascinated by the intersection of artificial intelligence, data and complex systems.
+
+    My interests revolve around understanding how machines learn, how data reveals meaningful patterns and how intelligent algorithms can transform complex problems into practical solutions.
+
+    I believe in learning through experimentation: building projects, exploring architectures, training models and continuously challenging my understanding of emerging technologies.
+
+    My ambition is to contribute to the development of intelligent technologies with meaningful impact, in Africa and beyond.
+  aboutEducation: National Advanced School of Engineering of Yaoundé
+  aboutLocation: Yaoundé, Cameroon
+  aboutFocus: Artificial Intelligence · Data Engineering · Data Science
+  aboutInterests: Machine Learning · Deep Learning · Predictive Systems · Emerging Architectures
+  interestsEyebrow: 02 / AREAS OF INTEREST
+  interestsHeading: Exploring the layers of intelligence.
+  interestPillars:
+    - code: A
+      title: Artificial Intelligence
+      topics: Machine Learning · Deep Learning · Neural Networks · Generative AI
+      description: >-
+        Studying how statistical learning theory, neural architectures, and generative models capture structure from data and generalize across complex tasks.
+    - code: B
+      title: Data Engineering & Science
+      topics: Data Processing · Data Analysis · ETL · Data Pipelines · Data Modeling
+      description: >-
+        Designing structured workflows that transform raw, heterogeneous records into reliable datasets suitable for analysis, modeling, and decision support.
+    - code: C
+      title: Research & Emerging Technologies
+      topics: Predictive Modeling · Intelligent Systems · AI Research · Emerging Architectures
+      description: >-
+        Investigating experimental architectures, agentic workflows, and optimization strategies tailored for real-world and resource-constrained environments.
+  skillsEyebrow: 03 / TECHNICAL TOOLKIT
+  skillsHeading: Tools are evolving. So am I.
+  projectsEyebrow: 04 / SELECTED WORK
+  projectsHeading: Ideas become experiments. Experiments become systems.
+  beyondEyebrow: 05 / BEYOND PROJECTS
+  beyondHeading: Not everything starts with an answer.
+  beyondIntro: >-
+    Alongside structured projects, a central part of my engineering journey happens in notebooks, papers, and controlled experiments—testing hypotheses before turning them into systems.
+  beyondTopics:
+    - title: Deep learning architectures
+      note: Studying inductive biases, representation learning, and how architectural choices shape generalization.
+    - title: Large language models
+      note: Exploring reasoning patterns, tool-use orchestration, and structured prompt evaluation.
+    - title: Predictive systems
+      note: Investigating time-series dynamics, anomaly signals, and uncertainty-aware forecasting.
+    - title: Machine learning experimentation
+      note: Building reproducible training loops, baseline comparisons, and disciplined error analysis.
+    - title: AI optimization for constrained environments
+      note: Examining lightweight models, quantization trade-offs, and efficient inference where compute is limited.
+  journeyEyebrow: 06 / THE JOURNEY
+  journeyHeading: A journey of continuous learning.
+  recommendationsEyebrow: 07 / RECOMMENDATIONS
+  recommendationsHeading: Perspectives from those I've learned from.
+  visionEyebrow: 08 / A PERSONAL PERSPECTIVE
+  visionHeading: The future is not something we wait for. It's something we build.
+  visionBody: |-
+    I believe artificial intelligence represents more than a technological evolution. It opens new ways to approach problems, produce knowledge and expand what intelligent machines can accomplish.
+
+    I want to contribute to this evolution by understanding its foundations, exploring its limitations and participating in the development of better systems.
+
+    Coming from Africa, I believe our continent must also take part in shaping the next generation of intelligent technologies.
+
+    My ambition is to learn from exceptional minds, contribute to meaningful research and help build technologies without boundaries.
+  ctaHeading: Let's explore what's possible.
+  ctaBody: >-
+    I am open to meaningful collaborations, research opportunities, internships and conversations around Artificial Intelligence and Data Engineering.
+
+fr:
+  heroEyebrow: INTELLIGENCE ARTIFICIELLE · INGÉNIERIE DES DONNÉES · RECHERCHE
+  heroHeading: Explorer les frontières de l'intelligence.
+  heroDescription: |-
+    Je suis Pavel, étudiant ingénieur passionné par l'Intelligence Artificielle, la Science des Données et les technologies émergentes.
+
+    J'explore comment les données, les algorithmes et les systèmes intelligents peuvent résoudre des problèmes complexes et façonner les technologies de demain.
+  heroLocationMeta: Basé au Cameroun · Vision internationale.
+  aboutEyebrow: 01 / À PROPOS
+  aboutHeading: Animé par la curiosité. Guidé par l'intelligence.
+  aboutBody: |-
+    Je suis un étudiant ingénieur fasciné par la convergence entre l'intelligence artificielle, les données et les systèmes complexes.
+
+    Mes centres d'intérêt portent sur la compréhension de l'apprentissage des machines, la manière dont les données révèlent des schémas significatifs et la façon dont des algorithmes intelligents transforment des problématiques complexes en solutions concrètes.
+
+    Je crois en l'apprentissage par l'expérimentation : concevoir des projets, explorer des architectures, entraîner des modèles et remettre continuellement en question ma compréhension des technologies émergentes.
+
+    Mon ambition est de contribuer au développement de technologies intelligentes à fort impact, en Afrique et au-delà.
+  aboutEducation: École Nationale Supérieure Polytechnique de Yaoundé
+  aboutLocation: Yaoundé, Cameroun
+  aboutFocus: Intelligence Artificielle · Ingénierie des Données · Science des Données
+  aboutInterests: Machine Learning · Deep Learning · Systèmes Prédictifs · Architectures Émergentes
+  interestsEyebrow: 02 / DOMAINES D'INTÉRÊT
+  interestsHeading: Explorer les strates de l'intelligence.
+  interestPillars:
+    - code: A
+      title: Intelligence Artificielle
+      topics: Machine Learning · Deep Learning · Réseaux de Neurones · IA Générative
+      description: >-
+        Étudier comment l'apprentissage statistique, les architectures neuronales et les modèles génératifs extraient la structure des données.
+    - code: B
+      title: Ingénierie & Science des Données
+      topics: Traitement des Données · Analyse · ETL · Pipelines de Données · Modélisation
+      description: >-
+        Concevoir des chaînes de traitement fiables transformant des données brutes hétérogènes en jeux exploitables pour l'analyse et la modélisation.
+    - code: C
+      title: Recherche & Technologies Émergentes
+      topics: Modélisation Prédictive · Systèmes Intelligents · Recherche en IA · Architectures Émergentes
+      description: >-
+        Explorer les architectures expérimentales, l'orchestration d'agents et les stratégies d'optimisation adaptées aux environnements contraints.
+  skillsEyebrow: 03 / BOÎTE À OUTILS TECHNIQUE
+  skillsHeading: Les outils évoluent. Moi aussi.
+  projectsEyebrow: 04 / TRAVAUX SÉLECTIONNÉS
+  projectsHeading: Les idées deviennent expériences. Les expériences deviennent systèmes.
+  beyondEyebrow: 05 / AU-DELÀ DES PROJETS
+  beyondHeading: Tout ne commence pas avec une réponse.
+  beyondIntro: >-
+    Au-delà des projets structurés, une part essentielle de mon parcours se construit dans les cahiers d'expérimentation et les lectures scientifiques — tester des hypothèses avant d'en faire des systèmes.
+  beyondTopics:
+    - title: Architectures de deep learning
+      note: Étude des biais inductifs, de l'apprentissage de représentations et de la capacité de généralisation.
+    - title: Grands modèles de langage
+      note: Exploration du raisonnement, de l'orchestration d'outils et de l'évaluation structurée.
+    - title: Systèmes prédictifs
+      note: Analyse de dynamiques temporelles, détection de signaux d'anomalie et modélisation de l'incertitude.
+    - title: Expérimentation en machine learning
+      note: Mise en place de protocoles reproductibles, comparaisons de référence et analyse rigoureuse des erreurs.
+    - title: Optimisation de l'IA en environnements contraints
+      note: Étude de modèles légers, compromis de quantification et inférence efficace sous ressources limitées.
+  journeyEyebrow: 06 / LE PARCOURS
+  journeyHeading: Un parcours d'apprentissage continu.
+  recommendationsEyebrow: 07 / RECOMMANDATIONS
+  recommendationsHeading: Regards de celles et ceux auprès de qui j'ai appris.
+  visionEyebrow: 08 / PERSPECTIVE PERSONNELLE
+  visionHeading: Le futur ne s'attend pas. Il se construit.
+  visionBody: |-
+    Je crois que l'intelligence artificielle représente plus qu'une évolution technologique. Elle ouvre de nouvelles manières d'aborder les problèmes, de produire des connaissances et d'étendre ce que les machines intelligentes peuvent accomplir.
+
+    Je souhaite contribuer à cette évolution en comprenant ses fondements, en explorant ses limites et en participant au développement de meilleurs systèmes.
+
+    Venant d'Afrique, je suis convaincu que notre continent doit également prendre part à la conception de la prochaine génération de technologies intelligentes.
+
+    Mon ambition est d'apprendre auprès d'esprits d'exception, de contribuer à des travaux de recherche pertinents et d'aider à bâtir des technologies sans frontières.
+  ctaHeading: Explorons ce qui est possible.
+  ctaBody: >-
+    Je suis ouvert aux collaborations constructives, opportunités de recherche, stages et échanges autour de l'Intelligence Artificielle et de l'Ingénierie des Données.

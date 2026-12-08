@@ -1,0 +1,7 @@
+name: Git
+category: Tools & Infrastructure
+descriptionEn: Version control, branching workflows, and traceable experiment history across codebases.
+descriptionFr: Gestion de versions, workflows par branches et traçabilité de l'historique de développement.
+learningStage: applied
+featured: true
+displayOrder: 11

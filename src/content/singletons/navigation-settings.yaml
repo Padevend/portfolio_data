@@ -1,0 +1,22 @@
+items:
+  - key: home
+    labelEn: Home
+    labelFr: Accueil
+    visible: true
+  - key: projects
+    labelEn: Projects
+    labelFr: Projets
+    visible: true
+  - key: skills
+    labelEn: Skills
+    labelFr: Compétences
+    visible: true
+  - key: blog
+    labelEn: Blog
+    labelFr: Blog
+    visible: true
+  - key: contact
+    labelEn: Contact
+    labelFr: Contact
+    visible: true
+showResumeButton: true

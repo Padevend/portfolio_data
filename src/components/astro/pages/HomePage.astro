@@ -1,0 +1,186 @@
+---
+import MainLayout from '../../../layouts/MainLayout.astro';
+import HeroSection from '../sections/HeroSection.astro';
+import AboutSection from '../sections/AboutSection.astro';
+import ResearchInterestsSection from '../sections/ResearchInterestsSection.astro';
+import SkillsPreviewSection from '../sections/SkillsPreviewSection.astro';
+import FeaturedProjectsSection from '../sections/FeaturedProjectsSection.astro';
+import BeyondProjectsSection from '../sections/BeyondProjectsSection.astro';
+import JourneySection from '../sections/JourneySection.astro';
+import RecommendationsSection from '../sections/RecommendationsSection.astro';
+import VisionSection from '../sections/VisionSection.astro';
+import CtaSection from '../sections/CtaSection.astro';
+import {
+  getAllSkills,
+  getEducation,
+  getExperiences,
+  getFeaturedProjects,
+  getHomepageContent,
+  getNavigationSettings,
+  getSiteSettings,
+  getVerifiedTestimonials,
+} from '../../../utils/content';
+import { buildPersonSchema } from '../../../utils/seo';
+import { useTranslations, type Locale } from '../../../i18n/utils';
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+
+const [
+  settings,
+  home,
+  navSettings,
+  featuredProjects,
+  allSkills,
+  experiences,
+  education,
+  testimonials,
+] = await Promise.all([
+  getSiteSettings(),
+  getHomepageContent(locale),
+  getNavigationSettings(),
+  getFeaturedProjects(locale),
+  getAllSkills(),
+  getExperiences(),
+  getEducation(),
+  getVerifiedTestimonials(locale),
+]);
+
+const siteBase = Astro.site ? Astro.site.toString().replace(/\/$/, '') : Astro.url.origin;
+const canonicalUrl = new URL(`/${locale}`, siteBase).toString();
+const sameAs = [settings.githubUrl, settings.linkedinUrl].filter(Boolean);
+
+const personSchema = buildPersonSchema({
+  name: settings.fullName,
+  jobTitle: locale === 'fr' ? settings.professionalTitleFr : settings.professionalTitleEn,
+  description: locale === 'fr' ? settings.seoDescriptionFr : settings.seoDescriptionEn,
+  url: canonicalUrl,
+  affiliation: 'National Advanced School of Engineering of Yaoundé',
+  location: locale === 'fr' ? settings.locationFr : settings.locationEn,
+  sameAs,
+});
+
+const featuredSkills = allSkills.filter((s) => s.data.featured);
+const skillsForPreview = featuredSkills.length > 0 ? featuredSkills : allSkills;
+
+const pageTitle = locale === 'fr' ? settings.seoTitleFr : settings.seoTitleEn;
+const pageDescription = locale === 'fr' ? settings.seoDescriptionFr : settings.seoDescriptionEn;
+---
+
+<MainLayout
+  title={pageTitle}
+  description={pageDescription}
+  locale={locale}
+  alternateEnUrl="/en"
+  alternateFrUrl="/fr"
+  jsonLd={personSchema}
+>
+  {home && (
+    <>
+      <HeroSection
+        locale={locale}
+        eyebrow={home.heroEyebrow}
+        heading={home.heroHeading}
+        description={home.heroDescription}
+        locationMeta={home.heroLocationMeta}
+        availabilityLabel={
+          locale === 'fr' ? settings.availabilityFr : settings.availabilityEn
+        }
+        primaryCta={t.home.hero.ctaPrimary}
+        secondaryCta={t.home.hero.ctaSecondary}
+        monogram={settings.monogram}
+        professionalTitle={
+          locale === 'fr' ? settings.professionalTitleFr : settings.professionalTitleEn
+        }
+      />
+
+      <AboutSection
+        eyebrow={home.aboutEyebrow}
+        heading={home.aboutHeading}
+        body={home.aboutBody}
+        metadata={{
+          educationLabel: t.home.about.educationLabel,
+          educationValue: home.aboutEducation,
+          locationLabel: t.home.about.locationLabel,
+          locationValue: home.aboutLocation,
+          focusLabel: t.home.about.focusLabel,
+          focusValue: home.aboutFocus,
+          interestsLabel: t.home.about.interestsLabel,
+          interestsValue: home.aboutInterests,
+        }}
+      />
+
+      <ResearchInterestsSection
+        eyebrow={home.interestsEyebrow}
+        heading={home.interestsHeading}
+        pillars={home.interestPillars}
+      />
+
+      <SkillsPreviewSection
+        locale={locale}
+        eyebrow={home.skillsEyebrow}
+        heading={home.skillsHeading}
+        ctaLabel={t.home.skillsPreview.cta}
+        skills={skillsForPreview}
+        stageLabels={t.skills.stages}
+      />
+
+      <FeaturedProjectsSection
+        locale={locale}
+        eyebrow={home.projectsEyebrow}
+        heading={home.projectsHeading}
+        ctaLabel={t.home.featuredProjects.cta}
+        viewDetailsLabel={t.home.featuredProjects.viewDetails}
+        featuredTag={t.home.featuredProjects.featuredTag}
+        projects={featuredProjects}
+        categoryLabels={t.projects.categories}
+        statusLabels={t.projects.statuses}
+      />
+
+      <BeyondProjectsSection
+        eyebrow={home.beyondEyebrow}
+        heading={home.beyondHeading}
+        intro={home.beyondIntro}
+        topics={home.beyondTopics}
+      />
+
+      <JourneySection
+        eyebrow={home.journeyEyebrow}
+        heading={home.journeyHeading}
+        locale={locale}
+        educationLabel={t.home.journey.educationLabel}
+        experienceLabel={t.home.journey.experienceLabel}
+        education={education.filter((e) => e.data.featured)}
+        experiences={experiences.filter((e) => e.data.featured)}
+      />
+
+      <RecommendationsSection
+        eyebrow={home.recommendationsEyebrow}
+        heading={home.recommendationsHeading}
+        emptyState={t.home.recommendations.emptyState}
+        testimonials={testimonials}
+      />
+
+      <VisionSection
+        eyebrow={home.visionEyebrow}
+        heading={home.visionHeading}
+        body={home.visionBody}
+      />
+
+      <CtaSection
+        locale={locale}
+        heading={home.ctaHeading}
+        body={home.ctaBody}
+        connectLabel={t.home.cta.connect}
+        resumeLabel={t.home.cta.resume}
+        resumeUnavailableLabel={t.home.cta.resumeUnavailable}
+        resumeUrl={settings.resumeUrl}
+        showResumeButton={navSettings.showResumeButton}
+      />
+    </>
+  )}
+</MainLayout>

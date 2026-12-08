@@ -1,0 +1,45 @@
+---
+import { render } from 'astro:content';
+import ProjectLayout from '../../../layouts/ProjectLayout.astro';
+import {
+  getProjectTranslationSlug,
+  type ProjectEntry,
+} from '../../../utils/content';
+import { localizePath, type Locale } from '../../../i18n/utils';
+
+export interface Props {
+  project: ProjectEntry;
+  locale: Locale;
+}
+
+const { project, locale } = Astro.props;
+const { Content } = await render(project);
+
+const isFallbackTranslation = project.data.locale !== locale;
+
+const enSlug =
+  project.data.locale === 'en'
+    ? project.id
+    : await getProjectTranslationSlug(project, 'en');
+const frSlug =
+  project.data.locale === 'fr'
+    ? project.id
+    : await getProjectTranslationSlug(project, 'fr');
+
+const alternateEnUrl = enSlug
+  ? localizePath('en', `projects/${enSlug}`)
+  : localizePath('en', 'projects');
+const alternateFrUrl = frSlug
+  ? localizePath('fr', `projects/${frSlug}`)
+  : localizePath('fr', 'projects');
+---
+
+<ProjectLayout
+  project={project}
+  locale={locale}
+  alternateEnUrl={alternateEnUrl}
+  alternateFrUrl={alternateFrUrl}
+  isFallbackTranslation={isFallbackTranslation}
+>
+  <Content />
+</ProjectLayout>

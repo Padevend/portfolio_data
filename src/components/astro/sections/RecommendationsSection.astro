@@ -1,0 +1,300 @@
+---
+import SectionHeader from '../shared/SectionHeader.astro';
+import type { TestimonialEntry } from '../../../utils/content';
+
+export interface Props {
+  eyebrow: string;
+  heading: string;
+  subtitle?: string;
+  emptyState: string;
+  testimonials: TestimonialEntry[];
+}
+
+const { eyebrow, heading, subtitle, emptyState, testimonials } = Astro.props;
+
+const authorized = testimonials.filter((t) => t.data.permissionConfirmed === true);
+const count = authorized.length;
+const totalFormatted = String(count).padStart(2, '0');
+
+function getInitials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('');
+}
+---
+
+<section
+  id="recommendations"
+  class="relative isolate py-28 md:py-36 lg:py-44 bg-[var(--bg-primary)] overflow-hidden"
+>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 -z-10 opacity-45"
+    style="background: radial-gradient(ellipse 60% 46% at 50% 48%, rgba(126, 196, 227, 0.022) 0%, rgba(255, 255, 255, 0.012) 45%, rgba(0, 0, 0, 0) 76%);"
+  ></div>
+
+  <div class="container-editorial space-y-14 md:space-y-20">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <SectionHeader
+        eyebrow={eyebrow}
+        heading={heading}
+        subtitle={subtitle}
+        class="max-w-3xl"
+      />
+
+      {
+        count > 0 && (
+          <div
+            data-reveal
+            style="--reveal-delay: 140ms;"
+            class="inline-flex items-center gap-2.5 self-start md:self-end font-mono-tech text-[11px] tracking-[0.14em] text-[var(--text-muted)]/75"
+          >
+            <span
+              class="h-1 w-1 rounded-full bg-[var(--accent-text)]/70"
+              aria-hidden="true"
+            />
+            <span>01 — {totalFormatted}</span>
+          </div>
+        )
+      }
+    </div>
+
+    {
+      count === 1 ? (
+        (() => {
+          const item = authorized[0];
+          const initials = getInitials(item.data.person);
+
+          return (
+            <figure
+              id="recommendations-grid"
+              data-reveal
+              data-testimonial-card
+              style="--reveal-delay: 140ms;"
+              class="group relative rounded-2xl border border-white/[0.06] bg-white/[0.012] p-7 sm:p-10 lg:p-14 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.11] hover:bg-white/[0.022]"
+            >
+              <div
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                style="background: radial-gradient(480px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(126, 196, 227, 0.045), transparent 72%);"
+              ></div>
+
+              <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
+                <blockquote class="lg:col-span-8 space-y-4">
+                  <span
+                    aria-hidden="true"
+                    class="block font-serif-editorial text-5xl leading-none text-[var(--accent-text)]/40 select-none"
+                  >
+                    “
+                  </span>
+                  <p class="font-sans-body text-[19px] sm:text-[22px] lg:text-[25px] font-normal leading-[1.54] tracking-[-0.02em] text-[var(--text-primary)]/95 text-pretty">
+                    {item.data.quote}
+                  </p>
+                </blockquote>
+
+                <figcaption class="lg:col-span-4 flex flex-col justify-between gap-4 lg:pl-8 lg:border-l lg:border-white/[0.06]">
+                  <div class="flex items-center gap-3.5">
+                    {item.data.portrait ? (
+                      <img
+                        src={item.data.portrait}
+                        alt={item.data.person}
+                        class="h-11 w-11 rounded-full object-cover grayscale contrast-110 border border-white/[0.08] group-hover:grayscale-0 transition-all duration-300 shrink-0"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.02] font-mono-tech text-[11px] tracking-wider text-[var(--text-secondary)] shrink-0"
+                      >
+                        {initials}
+                      </span>
+                    )}
+
+                    <div class="space-y-0.5 min-w-0">
+                      <p class="font-display text-[15px] font-medium text-[var(--text-primary)] truncate">
+                        {item.data.person}
+                      </p>
+                      <p class="font-mono-tech text-[11.5px] text-[var(--text-secondary)] leading-snug">
+                        {item.data.position} · {item.data.organization}
+                      </p>
+                    </div>
+                  </div>
+
+                  {item.data.relationship && (
+                    <span class="font-mono-tech text-[11px] tracking-wide text-[var(--text-muted)]/80">
+                      {item.data.relationship}
+                    </span>
+                  )}
+                </figcaption>
+              </div>
+            </figure>
+          );
+        })()
+      ) : count > 1 ? (
+        <div
+          id="recommendations-grid"
+          class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8"
+        >
+          {authorized.map((item, index) => {
+            const indexLabel = String(index + 1).padStart(2, '0');
+            const initials = getInitials(item.data.person);
+            const isOddLast = count >= 3 && count % 2 === 1 && index === count - 1;
+
+            return (
+              <figure
+                data-reveal
+                data-testimonial-card
+                style={`--reveal-delay: ${120 + index * 90}ms;`}
+                class={`group relative flex flex-col justify-between gap-8 rounded-2xl border border-white/[0.06] bg-white/[0.012] p-6 sm:p-8 lg:p-10 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/[0.11] hover:bg-white/[0.022] ${
+                  isOddLast ? 'md:col-span-2' : ''
+                }`}
+              >
+                <div
+                  aria-hidden="true"
+                  class="pointer-events-none absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                  style="background: radial-gradient(420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(126, 196, 227, 0.045), transparent 72%);"
+                ></div>
+
+                <blockquote class="relative space-y-4">
+                  <div class="flex items-center justify-between gap-4">
+                    <span
+                      aria-hidden="true"
+                      class="font-serif-editorial text-4xl leading-none text-[var(--accent-text)]/40 select-none"
+                    >
+                      “
+                    </span>
+                    <span class="font-mono-tech text-[10px] tracking-[0.14em] text-[var(--text-muted)]/45">
+                      {indexLabel}
+                    </span>
+                  </div>
+
+                  <p
+                    class={`font-sans-body font-normal tracking-[-0.015em] text-[var(--text-primary)]/95 text-pretty ${
+                      isOddLast
+                        ? 'text-[17px] sm:text-[19px] leading-[1.62] max-w-[70ch]'
+                        : 'text-[15.5px] sm:text-[16.5px] leading-[1.68]'
+                    }`}
+                  >
+                    {item.data.quote}
+                  </p>
+                </blockquote>
+
+                <figcaption class="relative flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-white/[0.05]">
+                  <div class="flex items-center gap-3.5 min-w-0">
+                    {item.data.portrait ? (
+                      <img
+                        src={item.data.portrait}
+                        alt={item.data.person}
+                        class="h-10 w-10 rounded-full object-cover grayscale contrast-110 border border-white/[0.08] group-hover:grayscale-0 transition-all duration-300 shrink-0"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.02] font-mono-tech text-[11px] tracking-wider text-[var(--text-secondary)] shrink-0"
+                      >
+                        {initials}
+                      </span>
+                    )}
+
+                    <div class="space-y-0.5 min-w-0">
+                      <p class="font-display text-[14.5px] font-medium text-[var(--text-primary)] truncate">
+                        {item.data.person}
+                      </p>
+                      <p class="font-mono-tech text-[11.5px] text-[var(--text-secondary)] leading-snug">
+                        {item.data.position} · {item.data.organization}
+                      </p>
+                    </div>
+                  </div>
+
+                  {item.data.relationship && (
+                    <span class="font-mono-tech text-[11px] tracking-wide text-[var(--text-muted)]/75">
+                      {item.data.relationship}
+                    </span>
+                  )}
+                </figcaption>
+              </figure>
+            );
+          })}
+        </div>
+      ) : (
+        <div
+          data-reveal
+          style="--reveal-delay: 140ms;"
+          class="max-w-2xl border-l border-white/[0.09] pl-6 sm:pl-8 py-1 space-y-2.5"
+        >
+          <p class="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)]/70">
+            07 / Status
+          </p>
+          <p class="font-sans-body text-[15px] sm:text-[15.5px] leading-[1.7] text-[var(--text-secondary)]">
+            {emptyState}
+          </p>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<script>
+  function initRecommendationsInteractions() {
+    const cards = document.querySelectorAll<HTMLElement>('[data-testimonial-card]');
+    cards.forEach((card) => {
+      card.addEventListener(
+        'pointermove',
+        (e) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+          card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+        },
+        { passive: true }
+      );
+    });
+
+    const revealElements = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    if (!revealElements.length) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      revealElements.forEach((el) => {
+        el.dataset.reveal = 'visible';
+      });
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const target = entry.target as HTMLElement;
+            target.dataset.reveal = 'visible';
+            obs.unobserve(target);
+          }
+        }
+      },
+      {
+        threshold: 0.12,
+        rootMargin: '0px 0px -48px 0px',
+      }
+    );
+
+    revealElements.forEach((el) => {
+      if (el.dataset.reveal !== 'visible') {
+        observer.observe(el);
+      }
+    });
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        observer.disconnect();
+      },
+      { once: true }
+    );
+  }
+
+  initRecommendationsInteractions();
+  document.addEventListener('astro:after-swap', initRecommendationsInteractions);
+</script>

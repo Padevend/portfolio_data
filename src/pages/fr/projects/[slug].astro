@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content';
+import ProjectDetailPage from '../../../components/astro/pages/ProjectDetailPage.astro';
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  const all = await getCollection('projects');
+  const frKeys = new Set(
+    all.filter((p) => p.data.locale === 'fr' && p.data.translationKey).map((p) => p.data.translationKey)
+  );
+
+  return all
+    .filter(
+      (p) =>
+        p.data.locale === 'fr' ||
+        !p.data.translationKey ||
+        !frKeys.has(p.data.translationKey)
+    )
+    .map((project) => ({
+      params: { slug: project.id },
+      props: { project },
+    }));
+}
+
+const { project } = Astro.props;
+---
+
+<ProjectDetailPage project={project} locale="fr" />

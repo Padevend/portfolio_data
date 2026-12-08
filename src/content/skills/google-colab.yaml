@@ -1,0 +1,7 @@
+name: Google Colab
+category: Machine Learning
+descriptionEn: Cloud notebook environment for running GPU-accelerated training experiments and prototyping models.
+descriptionFr: Environnement cloud pour l'exécution d'expérimentations accélérées par GPU et le prototypage de modèles.
+learningStage: applied
+featured: false
+displayOrder: 10

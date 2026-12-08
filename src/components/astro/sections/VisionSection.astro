@@ -1,0 +1,160 @@
+---
+import SectionHeader from '../shared/SectionHeader.astro';
+
+export interface Props {
+  eyebrow: string;
+  heading: string;
+  body: string;
+}
+
+const { eyebrow, heading, body } = Astro.props;
+
+const paragraphs = body
+  .split(/\n\s*\n/)
+  .map((p) => p.trim())
+  .filter(Boolean);
+---
+
+<section
+  id="vision"
+  class="relative isolate py-32 md:py-44 lg:py-[200px] bg-[var(--bg-primary)] overflow-hidden"
+>
+  <!-- Halo ambiant diffus sans aucune bordure ni démarcation de section -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 -z-10 opacity-55"
+    style="background: radial-gradient(ellipse 56% 46% at 50% 52%, rgba(126, 196, 227, 0.032) 0%, rgba(255, 255, 255, 0.015) 45%, rgba(0, 0, 0, 0) 76%);"
+  ></div>
+
+  <div class="container-editorial">
+    <div class="mx-auto max-w-[920px] space-y-14 md:space-y-20">
+      <!-- En-tête éditorial centré -->
+      <SectionHeader eyebrow={eyebrow} heading={heading} align="center" />
+
+      <!-- Bloc de citation monumental -->
+      <figure
+        id="vision-quote-stage"
+        data-reveal
+        style="--reveal-delay: 150ms;"
+        class="group relative mx-auto max-w-[820px] pt-6 sm:pt-10 pb-4 px-2 sm:px-8"
+      >
+        <!-- Reflet radial très discret suivant le pointeur -->
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute -inset-6 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-700"
+          style="background: radial-gradient(480px circle at var(--mouse-x, 50%) var(--mouse-y, 45%), rgba(126, 196, 227, 0.045), transparent 72%);"
+        ></div>
+
+        <!-- Guillemet d'ouverture monumental -->
+        <span
+          aria-hidden="true"
+          class="pointer-events-none block select-none font-serif-editorial text-[112px] sm:text-[156px] lg:text-[204px] leading-[0.68] tracking-tighter bg-gradient-to-b from-[var(--accent-text)]/40 via-[var(--text-primary)]/14 to-transparent bg-clip-text text-transparent -mb-5 sm:-mb-8 lg:-mb-11"
+        >
+          “
+        </span>
+
+        <!-- Texte de la citation -->
+        <blockquote class="relative z-10 space-y-6 sm:space-y-7 pl-2 sm:pl-10 lg:pl-14">
+          {
+            paragraphs.map((paragraph, index) => (
+              <p
+                data-reveal
+                style={`--reveal-delay: ${210 + index * 105}ms;`}
+                class={
+                  index === 0
+                    ? 'font-sans-body text-[20px] sm:text-[25px] lg:text-[30px] font-normal leading-[1.46] tracking-[-0.025em] text-[var(--text-primary)] text-pretty'
+                    : 'font-sans-body text-[16px] sm:text-[18px] leading-[1.72] tracking-[-0.01em] text-[var(--text-secondary)] max-w-[66ch] text-pretty'
+                }
+              >
+                {paragraph}
+              </p>
+            ))
+          }
+        </blockquote>
+
+        <!-- Guillemet de fermeture monumental en contrepoint -->
+        <div
+          aria-hidden="true"
+          class="pointer-events-none flex justify-end select-none -mt-3 sm:-mt-6 lg:-mt-8 pr-1 sm:pr-4"
+        >
+          <span
+            class="font-serif-editorial text-[88px] sm:text-[124px] lg:text-[160px] leading-[0.65] tracking-tighter bg-gradient-to-t from-[var(--accent-text)]/30 via-[var(--text-primary)]/10 to-transparent bg-clip-text text-transparent"
+          >
+            ”
+          </span>
+        </div>
+
+        <!-- Signature discrète ancrée sans bordure lourde -->
+        <figcaption
+          data-reveal
+          style={`--reveal-delay: ${240 + paragraphs.length * 105}ms;`}
+          class="mt-4 sm:mt-6 pl-2 sm:pl-10 lg:pl-14 flex items-center gap-3 font-mono-tech text-[11px] tracking-[0.14em] uppercase text-[var(--text-muted)]/75"
+        >
+          <span class="h-[1px] w-6 bg-white/[0.12]" aria-hidden="true"></span>
+          <span>{eyebrow}</span>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<script>
+  function initVisionQuote() {
+    const stage = document.getElementById('vision-quote-stage');
+    if (stage) {
+      stage.addEventListener(
+        'pointermove',
+        (e) => {
+          const rect = stage.getBoundingClientRect();
+          stage.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+          stage.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+        },
+        { passive: true }
+      );
+    }
+
+    const revealElements = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    if (!revealElements.length) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      revealElements.forEach((el) => {
+        el.dataset.reveal = 'visible';
+      });
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const target = entry.target as HTMLElement;
+            target.dataset.reveal = 'visible';
+            obs.unobserve(target);
+          }
+        }
+      },
+      {
+        threshold: 0.12,
+        rootMargin: '0px 0px -48px 0px',
+      }
+    );
+
+    revealElements.forEach((el) => {
+      if (el.dataset.reveal !== 'visible') {
+        observer.observe(el);
+      }
+    });
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        observer.disconnect();
+      },
+      { once: true }
+    );
+  }
+
+  initVisionQuote();
+  document.addEventListener('astro:after-swap', initVisionQuote);
+</script>

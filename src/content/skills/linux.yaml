@@ -1,0 +1,7 @@
+name: Linux
+category: Tools & Infrastructure
+descriptionEn: Command-line environment, shell scripting, process management, and development tooling.
+descriptionFr: Environnement en ligne de commande, scripting shell, gestion de processus et outillage système.
+learningStage: applied
+featured: true
+displayOrder: 13

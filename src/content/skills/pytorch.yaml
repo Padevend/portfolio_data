@@ -1,0 +1,7 @@
+name: PyTorch
+category: Artificial Intelligence
+descriptionEn: Building neural network architectures, custom training loops, and deep learning experiments.
+descriptionFr: Conception d'architectures neuronales, boucles d'entraînement personnalisées et expérimentations en deep learning.
+learningStage: exploring
+featured: true
+displayOrder: 3

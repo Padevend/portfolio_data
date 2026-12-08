@@ -1,0 +1,20 @@
+institution: National Advanced School of Engineering of Yaoundé
+degreeEn: Engineering studies
+degreeFr: Études d'ingénieur
+location: Yaoundé, Cameroon
+startDate: Ongoing
+endDate: Present
+descriptionEn: >-
+  Engineering training focused on computer science, applied mathematics, data engineering, and intelligent systems.
+descriptionFr: >-
+  Formation d'ingénieur axée sur l'informatique, les mathématiques appliquées, l'ingénierie des données et les systèmes intelligents.
+highlightsEn:
+  - Artificial Intelligence & Machine Learning foundations
+  - Data Structures, Algorithms & Software Engineering
+  - Probability, Statistics & Data Modeling
+highlightsFr:
+  - Fondements de l'Intelligence Artificielle et du Machine Learning
+  - Structures de données, algorithmes et génie logiciel
+  - Probabilités, statistiques et modélisation des données
+featured: true
+displayOrder: 1

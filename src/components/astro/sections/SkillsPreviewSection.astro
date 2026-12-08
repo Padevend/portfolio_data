@@ -1,0 +1,229 @@
+---
+import SectionHeader from '../shared/SectionHeader.astro';
+import { Icon } from '../../react/Icon';
+import { ArrowRightIcon, CpuIcon, DatabaseIcon, CodeIcon } from '../../icons';
+import { localizePath, type Locale } from '../../../i18n/utils';
+import type { SkillEntry } from '../../../utils/content';
+
+export interface Props {
+  locale: Locale;
+  eyebrow: string;
+  heading: string;
+  subtitle?: string;
+  ctaLabel: string;
+  skills: SkillEntry[];
+  stageLabels: {
+    foundational: string;
+    applied: string;
+    exploring: string;
+  };
+}
+
+const { locale, eyebrow, heading, subtitle, ctaLabel, skills, stageLabels } = Astro.props;
+
+const groups = [
+  {
+    id: 'ai-ml',
+    index: '01',
+    title:
+      locale === 'fr'
+        ? 'Intelligence Artificielle & Machine Learning'
+        : 'Artificial Intelligence & Machine Learning',
+    icon: CpuIcon,
+    items: skills.filter(
+      (s) =>
+        s.data.category === 'Artificial Intelligence' ||
+        s.data.category === 'Machine Learning'
+    ),
+  },
+  {
+    id: 'data-eng',
+    index: '02',
+    title:
+      locale === 'fr'
+        ? 'Ingénierie & Science des Données'
+        : 'Data Engineering & Analytics',
+    icon: DatabaseIcon,
+    items: skills.filter(
+      (s) =>
+        s.data.category === 'Data Engineering' ||
+        s.data.category === 'Data Science'
+    ),
+  },
+  {
+    id: 'prog-infra',
+    index: '03',
+    title:
+      locale === 'fr'
+        ? 'Programmation & Infrastructure'
+        : 'Programming & Infrastructure',
+    icon: CodeIcon,
+    items: skills.filter(
+      (s) =>
+        s.data.category === 'Programming' ||
+        s.data.category === 'Tools & Infrastructure'
+    ),
+  },
+];
+
+const stageMeta: Record<
+  'foundational' | 'applied' | 'exploring',
+  { level: number; toneClass: string }
+> = {
+  applied: { level: 3, toneClass: 'text-[var(--text-secondary)]' },
+  foundational: { level: 2, toneClass: 'text-[var(--text-muted)]' },
+  exploring: { level: 1, toneClass: 'text-[var(--accent-text)]/80' },
+};
+---
+
+<section
+  id="skills-preview"
+  class="relative isolate py-28 md:py-36 lg:py-44 bg-[var(--bg-primary)] overflow-hidden"
+>
+  <!-- Halo lumineux diffus sans aucune bordure ni démarcation -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 -z-10 opacity-55"
+    style="background: radial-gradient(ellipse 62% 48% at 50% 48%, rgba(255, 255, 255, 0.022) 0%, rgba(126, 196, 227, 0.018) 42%, rgba(0, 0, 0, 0) 76%);"
+  ></div>
+
+  <div class="container-editorial space-y-16 md:space-y-20">
+    <!-- En-tête éditorial & action secondaire -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-8">
+      <SectionHeader
+        eyebrow={eyebrow}
+        heading={heading}
+        subtitle={subtitle}
+        class="max-w-3xl"
+      />
+
+      <div data-reveal style="--reveal-delay: 160ms;" class="shrink-0 self-start md:self-end">
+        <a href={localizePath(locale, 'skills')} class="btn-secondary">
+          <span>{ctaLabel}</span>
+          <Icon icon={ArrowRightIcon} size={16} />
+        </a>
+      </div>
+    </div>
+
+    <!-- Colonnes éditoriales flottantes sans boîtes ni filets de séparation -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-12 xl:gap-x-16 gap-y-14 lg:gap-y-16">
+      {
+        groups.map((group, groupIndex) => {
+          const isThirdOnTablet = groupIndex === 2;
+          const stageKey = (stage: string) =>
+            (stage in stageMeta ? stage : 'foundational') as keyof typeof stageMeta;
+
+          return (
+            <div
+              data-reveal
+              style={`--reveal-delay: ${140 + groupIndex * 110}ms;`}
+              class={`space-y-7 ${isThirdOnTablet ? 'md:col-span-2 lg:col-span-1' : ''}`}
+            >
+              <!-- En-tête de domaine épuré -->
+              <div class="space-y-3">
+                <div class="flex items-center gap-2.5 font-mono-tech text-[11px] tracking-[0.14em] uppercase text-[var(--text-muted)]">
+                  <span class="text-[var(--accent-text)]">{group.index}</span>
+                  <span class="opacity-35">/</span>
+                  <Icon icon={group.icon} size={14} className="text-[var(--text-muted)]" />
+                </div>
+
+                <h3 class="font-display text-[20px] sm:text-[22px] font-medium leading-[1.25] tracking-[-0.025em] text-[var(--text-primary)]">
+                  {group.title}
+                </h3>
+              </div>
+
+              <!-- Liste fluide des compétences sans traits séparateurs -->
+              <ul
+                class={`grid grid-cols-1 gap-1.5 ${
+                  isThirdOnTablet ? 'md:grid-cols-2 md:gap-x-10 lg:grid-cols-1' : ''
+                }`}
+              >
+                {group.items.map((skill) => {
+                  const currentStage = stageKey(skill.data.learningStage);
+                  const { level, toneClass } = stageMeta[currentStage];
+
+                  return (
+                    <li class="group -mx-3 flex items-center justify-between gap-4 rounded-lg px-3 py-2.5 transition-colors duration-200 hover:bg-white/[0.03]">
+                      <span class="font-sans-body text-[14.5px] sm:text-[15px] font-normal tracking-[-0.01em] text-[var(--text-primary)]/90 group-hover:text-[var(--text-primary)] transition-colors">
+                        {skill.data.name}
+                      </span>
+
+                      <div class="flex items-center gap-2.5 shrink-0">
+                        <span
+                          class={`font-mono-tech text-[11px] tracking-wide transition-colors ${toneClass} group-hover:text-[var(--text-primary)]/80`}
+                        >
+                          {stageLabels[currentStage]}
+                        </span>
+
+                        <!-- Indicateur discret à 3 points de maîtrise -->
+                        <span class="inline-flex items-center gap-1" aria-hidden="true">
+                          {[1, 2, 3].map((dot) => (
+                            <span
+                              class={`h-1 w-1 rounded-full transition-opacity ${
+                                dot <= level
+                                  ? 'bg-[var(--text-primary)]/65 group-hover:bg-[var(--accent-text)]'
+                                  : 'bg-[var(--text-muted)]/20'
+                              }`}
+                            />
+                          ))}
+                        </span>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  function initSkillsReveal() {
+    const elements = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    if (!elements.length) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      elements.forEach((el) => {
+        el.dataset.reveal = 'visible';
+      });
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const target = entry.target as HTMLElement;
+            target.dataset.reveal = 'visible';
+            obs.unobserve(target);
+          }
+        }
+      },
+      {
+        threshold: 0.12,
+        rootMargin: '0px 0px -48px 0px',
+      }
+    );
+
+    elements.forEach((el) => {
+      if (el.dataset.reveal !== 'visible') {
+        observer.observe(el);
+      }
+    });
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        observer.disconnect();
+      },
+      { once: true }
+    );
+  }
+
+  initSkillsReveal();
+  document.addEventListener('astro:after-swap', initSkillsReveal);
+</script>

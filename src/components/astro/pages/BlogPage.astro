@@ -1,0 +1,87 @@
+---
+import MainLayout from '../../../layouts/MainLayout.astro';
+import { BlogFilter, type PostCardData } from '../../react/BlogFilter';
+import { getPostsByLocale } from '../../../utils/content';
+import {
+  formatDate,
+  localizePath,
+  useTranslations,
+  type Locale,
+} from '../../../i18n/utils';
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const posts = await getPostsByLocale(locale);
+
+const categoryOrder = [
+  'AI & Machine Learning',
+  'Deep Learning',
+  'Data Science',
+  'Data Engineering',
+  'Research Notes',
+  'Engineering Insights',
+] as const;
+
+const categories = categoryOrder.map((cat) => ({
+  value: cat,
+  label: t.blog.categories[cat],
+}));
+
+const postCards: PostCardData[] = posts.map((post) => ({
+  slug: post.id,
+  href: localizePath(locale, `blog/${post.id}`),
+  title: post.data.title,
+  excerpt: post.data.excerpt,
+  category: post.data.category,
+  categoryLabel: t.blog.categories[post.data.category] || post.data.category,
+  tags: post.data.tags,
+  formattedDate: formatDate(post.data.publicationDate, locale),
+  readingTime: post.data.readingTime,
+  featured: post.data.featured,
+  coverImage: post.data.coverImage,
+}));
+---
+
+<MainLayout
+  title={`${t.nav.blog} — ${t.site.titleSuffix}`}
+  description={t.blog.subtitle}
+  locale={locale}
+  alternateEnUrl="/en/blog"
+  alternateFrUrl="/fr/blog"
+>
+  <section class="py-16 md:py-24 border-b border-[var(--border)] research-grid-bg">
+    <div class="container-editorial space-y-5">
+      <p class="type-eyebrow text-[var(--accent-text)]">{t.blog.eyebrow}</p>
+      <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-[var(--text-primary)] max-w-4xl">
+        {t.blog.heading}
+      </h1>
+      <p class="type-body text-[var(--text-secondary)] max-w-2xl">
+        {t.blog.subtitle}
+      </p>
+    </div>
+  </section>
+
+  <section class="py-14 md:py-20">
+    <div class="container-editorial">
+      <BlogFilter
+        client:load
+        posts={postCards}
+        categories={categories}
+        labels={{
+          allCategories: t.blog.allCategories,
+          searchPlaceholder: t.blog.searchPlaceholder,
+          featuredLabel: t.blog.featuredLabel,
+          readingTimeSuffix: t.blog.readingTimeSuffix,
+          emptyTitle: t.blog.emptyTitle,
+          emptyDescription: t.blog.emptyDescription,
+          resetFilters: t.blog.resetFilters,
+          noArticlesYet: t.blog.noArticlesYet,
+        }}
+      />
+    </div>
+  </section>
+</MainLayout>

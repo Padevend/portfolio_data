@@ -1,0 +1,210 @@
+---
+import SectionHeader from '../shared/SectionHeader.astro';
+
+export interface Pillar {
+  code: string;
+  title: string;
+  topics: string;
+  description: string;
+}
+
+export interface Props {
+  eyebrow: string;
+  heading: string;
+  subtitle?: string;
+  pillars: readonly Pillar[];
+}
+
+const { eyebrow, heading, subtitle, pillars } = Astro.props;
+
+function parseTopics(raw: string): string[] {
+  return raw
+    .split(/\s*(?:,|·|•|\|)\s*|\s+\/\s+/g)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+const count = pillars.length;
+
+// Adapte la grille au nombre exact de piliers pour éviter toute cellule vide sur desktop
+const gridColsClass =
+  count === 1
+    ? 'grid-cols-1'
+    : count === 2 || count === 4
+      ? 'grid-cols-1 md:grid-cols-2'
+      : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3';
+
+const formattedCount = String(count).padStart(2, '0');
+---
+
+<section
+  id="interests"
+  class="relative isolate py-28 md:py-36 lg:py-44 bg-[var(--bg-primary)] overflow-hidden"
+>
+  <!-- Halo ambiant diffus sans ligne de séparation -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 -z-10 opacity-50"
+    style="background: radial-gradient(ellipse 64% 50% at 50% 50%, rgba(126, 196, 227, 0.03) 0%, rgba(0, 0, 0, 0) 74%);"
+  ></div>
+
+  <div class="container-editorial space-y-12 md:space-y-16">
+    <!-- En-tête éditorial exploitant toute la largeur sur desktop -->
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <SectionHeader
+        eyebrow={eyebrow}
+        heading={heading}
+        subtitle={subtitle}
+        class="max-w-3xl"
+      />
+
+      <div
+        data-reveal
+        style="--reveal-delay: 140ms;"
+        class="flex items-center gap-3 self-start lg:self-end font-mono-tech text-[11px] tracking-[0.12em] uppercase text-[var(--text-muted)]"
+      >
+        <span class="inline-block h-1.5 w-1.5 rounded-full bg-[var(--accent-text)]/80" aria-hidden="true"></span>
+        <span>01 — {formattedCount}</span>
+      </div>
+    </div>
+
+    <!-- Grille modulaire sans gouttières (1px hairline matrix) -->
+    <div
+      id="interests-matrix"
+      class={`grid ${gridColsClass} gap-[1px] bg-[var(--border)]`}
+    >
+      {
+        pillars.map((pillar, index) => {
+          const cleanCode = pillar.code.replace(/\.+$/, '').padStart(2, '0');
+          const topicList = parseTopics(pillar.topics);
+
+          // Si 5 éléments sur 3 colonnes, le dernier occupe les 2 colonnes restantes proprement
+          const spanClass =
+            count >= 5 && count % 3 === 2 && index === count - 1
+              ? 'lg:col-span-2'
+              : count >= 4 && count % 3 === 1 && index === count - 1
+                ? 'lg:col-span-3'
+                : '';
+
+          return (
+            <article
+              data-reveal
+              data-pillar-cell
+              style={`--reveal-delay: ${140 + index * 95}ms;`}
+              class={`group relative flex flex-col justify-between bg-[var(--bg-primary)] p-6 sm:p-8 lg:p-10 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[var(--surface)] ${spanClass}`}
+            >
+              <!-- Reflet radial discret au survol -->
+              <div
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                style="background: radial-gradient(380px circle at var(--mouse-x, 50%) var(--mouse-y, 0%), rgba(126, 196, 227, 0.06), transparent 70%);"
+              ></div>
+
+              <!-- Bloc supérieur : Index, titre et description -->
+              <div class="relative space-y-6">
+                <div class="flex items-center justify-between gap-4">
+                  <span class="font-mono-tech text-xs tracking-[0.16em] text-[var(--accent-text)]">
+                    {cleanCode}
+                  </span>
+
+                  <span class="font-mono-tech text-[10px] tracking-[0.14em] uppercase text-[var(--text-muted)]/60 group-hover:text-[var(--text-secondary)] transition-colors">
+                    {cleanCode} / {formattedCount}
+                  </span>
+                </div>
+
+                <div class="space-y-3.5">
+                  <h3 class="font-display text-[21px] sm:text-[23px] lg:text-[25px] font-medium leading-[1.22] tracking-[-0.025em] text-[var(--text-primary)]">
+                    {pillar.title}
+                  </h3>
+
+                  <p class="font-sans-body text-[14.5px] sm:text-[15.5px] leading-[1.68] tracking-[-0.01em] text-[var(--text-secondary)] max-w-[54ch]">
+                    {pillar.description}
+                  </p>
+                </div>
+              </div>
+
+              <!-- Bloc inférieur : Mots-clés structurés en micro-tags -->
+              {
+                topicList.length > 0 && (
+                  <div class="relative pt-7 mt-7 border-t border-[var(--border)]/70">
+                    <ul class="flex flex-wrap gap-1.5 sm:gap-2" aria-label={pillar.title}>
+                      {topicList.map((topic) => (
+                        <li class="inline-flex items-center rounded-[2px] border border-[var(--border)] bg-white/[0.02] px-2.5 py-1 font-mono-tech text-[11px] leading-none tracking-[0.02em] text-[var(--text-muted)] group-hover:border-[var(--border-strong)] group-hover:text-[var(--text-secondary)] transition-colors duration-200">
+                          {topic}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )
+              }
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  function initInterestsInteractions() {
+    const matrix = document.getElementById('interests-matrix');
+    if (matrix) {
+      const cells = matrix.querySelectorAll<HTMLElement>('[data-pillar-cell]');
+      cells.forEach((cell) => {
+        cell.addEventListener(
+          'pointermove',
+          (e) => {
+            const rect = cell.getBoundingClientRect();
+            cell.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+            cell.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+          },
+          { passive: true }
+        );
+      });
+    }
+
+    const revealElements = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    if (!revealElements.length) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      revealElements.forEach((el) => {
+        el.dataset.reveal = 'visible';
+      });
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const target = entry.target as HTMLElement;
+            target.dataset.reveal = 'visible';
+            obs.unobserve(target);
+          }
+        }
+      },
+      {
+        threshold: 0.12,
+        rootMargin: '0px 0px -48px 0px',
+      }
+    );
+
+    revealElements.forEach((el) => {
+      if (el.dataset.reveal !== 'visible') {
+        observer.observe(el);
+      }
+    });
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        observer.disconnect();
+      },
+      { once: true }
+    );
+  }
+
+  initInterestsInteractions();
+  document.addEventListener('astro:after-swap', initInterestsInteractions);
+</script>

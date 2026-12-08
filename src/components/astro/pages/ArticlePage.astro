@@ -1,0 +1,49 @@
+---
+import { render } from 'astro:content';
+import ArticleLayout from '../../../layouts/ArticleLayout.astro';
+import {
+  getPostTranslationSlug,
+  getRelatedPosts,
+  type PostEntry,
+} from '../../../utils/content';
+import { localizePath, type Locale } from '../../../i18n/utils';
+
+export interface Props {
+  post: PostEntry;
+  locale: Locale;
+}
+
+const { post, locale } = Astro.props;
+const { Content, headings } = await render(post);
+const relatedPosts = await getRelatedPosts(post, locale, 2);
+
+const isFallbackTranslation = post.data.locale !== locale;
+
+const enSlug =
+  post.data.locale === 'en'
+    ? post.id
+    : await getPostTranslationSlug(post, 'en');
+const frSlug =
+  post.data.locale === 'fr'
+    ? post.id
+    : await getPostTranslationSlug(post, 'fr');
+
+const alternateEnUrl = enSlug
+  ? localizePath('en', `blog/${enSlug}`)
+  : localizePath('en', 'blog');
+const alternateFrUrl = frSlug
+  ? localizePath('fr', `blog/${frSlug}`)
+  : localizePath('fr', 'blog');
+---
+
+<ArticleLayout
+  post={post}
+  locale={locale}
+  headings={headings}
+  relatedPosts={relatedPosts}
+  alternateEnUrl={alternateEnUrl}
+  alternateFrUrl={alternateFrUrl}
+  isFallbackTranslation={isFallbackTranslation}
+>
+  <Content />
+</ArticleLayout>

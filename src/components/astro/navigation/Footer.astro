@@ -1,0 +1,313 @@
+---
+import { LanguageSwitcher } from '../../react/LanguageSwitcher';
+import { Icon } from '../../react/Icon';
+import {
+  GithubIcon,
+  LinkedinIcon,
+  MailIcon,
+  MapPinIcon,
+  ArrowUpRightIcon,
+} from '../../icons';
+import { localizePath, type Locale } from '../../../i18n/utils';
+import type { NavItemConfig } from './Header.astro';
+
+export interface Props {
+  shortName: string;
+  fullName: string;
+  brandSignature: string;
+  location: string;
+  email: string;
+  githubUrl: string;
+  linkedinUrl: string;
+  locale: Locale;
+  navItems: NavItemConfig[];
+  enHref: string;
+  frHref: string;
+  labels: {
+    navigation: string;
+    connect: string;
+    language: string;
+    rights: string;
+    contactLabel: string;
+    languageAria: string;
+  };
+}
+
+const {
+  shortName,
+  fullName,
+  brandSignature,
+  location,
+  email,
+  githubUrl,
+  linkedinUrl,
+  locale,
+  navItems,
+  enHref,
+  frHref,
+  labels,
+} = Astro.props;
+
+const year = new Date().getFullYear();
+const topAriaLabel = locale === 'fr' ? 'Retour en haut de page' : 'Back to top';
+---
+
+<footer
+  id="site-footer"
+  class="relative isolate mt-auto bg-[var(--bg-primary)] overflow-hidden border-t border-[var(--border)]"
+>
+  <!-- Halo ambiant très doux assurant une transition continue sans ligne de démarcation -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 -z-10 opacity-40"
+    style="background: radial-gradient(ellipse 62% 52% at 50% 100%, rgba(126, 196, 227, 0.024) 0%, rgba(255, 255, 255, 0.012) 46%, rgba(0, 0, 0, 0) 78%);"
+  ></div>
+
+  <div class="container-editorial pt-20 pb-12 sm:pt-24 sm:pb-14 lg:pt-28 lg:pb-16">
+    <!-- Grille éditoriale principale à 12 colonnes -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8 pb-14 lg:pb-16">
+      <!-- Colonne 1 : Identité, signature & ancrage géographique -->
+      <div
+        data-reveal
+        style="--reveal-delay: 0ms;"
+        class="sm:col-span-2 lg:col-span-5 space-y-4"
+      >
+        <a
+          href={localizePath(locale)}
+          class="inline-block font-display text-[20px] font-semibold tracking-[-0.03em] text-[var(--text-primary)] hover:opacity-80 transition-opacity"
+        >
+          {shortName}
+        </a>
+
+        <p class="max-w-sm font-sans-body text-[14px] leading-[1.65] tracking-[-0.01em] text-[var(--text-secondary)]">
+          {brandSignature}
+        </p>
+
+        <div class="pt-1 flex flex-wrap items-center gap-4 font-mono-tech text-[11px] text-[var(--text-muted)]">
+          <span class="inline-flex items-center gap-2">
+            <Icon icon={MapPinIcon} size={13} className="text-[var(--accent-text)]/80" />
+            <span>{location}</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Colonne 2 : Navigation -->
+      <div
+        data-reveal
+        style="--reveal-delay: 80ms;"
+        class="lg:col-span-2 space-y-4"
+      >
+        <p class="font-mono-tech text-[11px] tracking-[0.12em] uppercase text-[var(--text-muted)]/75">
+          {labels.navigation}
+        </p>
+
+        <ul class="space-y-2.5">
+          {
+            navItems.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  aria-current={item.active ? 'page' : undefined}
+                  class={`inline-flex items-center gap-2 font-sans-body text-[13.5px] transition-colors duration-200 ${
+                    item.active
+                      ? 'text-[var(--text-primary)] font-medium'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {item.active && (
+                    <span
+                      class="h-1 w-1 rounded-full bg-[var(--accent-text)]"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{item.label}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <!-- Colonne 3 : Réseaux & contact direct -->
+      <div
+        data-reveal
+        style="--reveal-delay: 150ms;"
+        class="lg:col-span-3 space-y-4"
+      >
+        <p class="font-mono-tech text-[11px] tracking-[0.12em] uppercase text-[var(--text-muted)]/75">
+          {labels.connect}
+        </p>
+
+        <ul class="space-y-2.5 font-sans-body text-[13.5px]">
+          {
+            githubUrl && (
+              <li>
+                <a
+                  href={githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="group inline-flex items-center gap-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-200"
+                >
+                  <Icon
+                    icon={GithubIcon}
+                    size={15}
+                    className="text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors"
+                  />
+                  <span>GitHub</span>
+                  <Icon
+                    icon={ArrowUpRightIcon}
+                    size={12}
+                    className="text-[var(--text-muted)]/60 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent-text)]"
+                  />
+                </a>
+              </li>
+            )
+          }
+
+          {
+            linkedinUrl && (
+              <li>
+                <a
+                  href={linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="group inline-flex items-center gap-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-200"
+                >
+                  <Icon
+                    icon={LinkedinIcon}
+                    size={15}
+                    className="text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors"
+                  />
+                  <span>LinkedIn</span>
+                  <Icon
+                    icon={ArrowUpRightIcon}
+                    size={12}
+                    className="text-[var(--text-muted)]/60 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent-text)]"
+                  />
+                </a>
+              </li>
+            )
+          }
+
+          <li>
+            <a
+              href={email ? `mailto:${email}` : localizePath(locale, 'contact')}
+              class="group inline-flex items-center gap-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-200"
+            >
+              <Icon
+                icon={MailIcon}
+                size={15}
+                className="text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors shrink-0"
+              />
+              <span class="truncate">{email || labels.contactLabel}</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Colonne 4 : Sélecteur de langue discret -->
+      <div
+        data-reveal
+        style="--reveal-delay: 210ms;"
+        class="lg:col-span-2 lg:flex lg:flex-col lg:items-end space-y-4"
+      >
+        <p class="font-mono-tech text-[11px] tracking-[0.12em] uppercase text-[var(--text-muted)]/65">
+          {labels.language}
+        </p>
+
+        <div class="opacity-55 hover:opacity-100 focus-within:opacity-100 transition-opacity duration-300">
+          <LanguageSwitcher
+            client:load
+            currentLocale={locale}
+            enHref={enHref}
+            frHref={frHref}
+            ariaLabel={labels.languageAria}
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Colophon inférieur avec filet ultra-fin -->
+    <div
+      data-reveal
+      style="--reveal-delay: 260ms;"
+      class="pt-8 border-t border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-mono-tech text-[11px] text-[var(--text-muted)]/80"
+    >
+      <p>© {year} {fullName}. {labels.rights}</p>
+
+      <div class="flex items-center justify-between sm:justify-end gap-5">
+        <span class="tracking-wide text-[var(--text-muted)]/65">
+          {shortName} — AI &amp; Data Engineering
+        </span>
+
+        <button
+          type="button"
+          data-scroll-top
+          aria-label={topAriaLabel}
+          class="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.02] text-[var(--text-secondary)] hover:border-white/[0.16] hover:bg-white/[0.05] hover:text-[var(--text-primary)] transition-all duration-200 cursor-pointer"
+        >
+          <span aria-hidden="true" class="text-xs leading-none">↑</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  function initFooterInteractions() {
+    const scrollTopBtn = document.querySelector<HTMLButtonElement>('[data-scroll-top]');
+    if (scrollTopBtn) {
+      scrollTopBtn.addEventListener('click', () => {
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({
+          top: 0,
+          behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        });
+      });
+    }
+
+    const revealElements = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    if (!revealElements.length) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      revealElements.forEach((el) => {
+        el.dataset.reveal = 'visible';
+      });
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const target = entry.target as HTMLElement;
+            target.dataset.reveal = 'visible';
+            obs.unobserve(target);
+          }
+        }
+      },
+      {
+        threshold: 0.1,
+        rootMargin: '0px 0px -32px 0px',
+      }
+    );
+
+    revealElements.forEach((el) => {
+      if (el.dataset.reveal !== 'visible') {
+        observer.observe(el);
+      }
+    });
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        observer.disconnect();
+      },
+      { once: true }
+    );
+  }
+
+  initFooterInteractions();
+  document.addEventListener('astro:after-swap', initFooterInteractions);
+</script>

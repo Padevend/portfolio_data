@@ -1,0 +1,7 @@
+name: TensorFlow
+category: Artificial Intelligence
+descriptionEn: Studying neural network modeling, training workflows, and model experimentation pipelines.
+descriptionFr: Étude de la modélisation par réseaux de neurones et des workflows d'entraînement et d'évaluation.
+learningStage: exploring
+featured: true
+displayOrder: 4
